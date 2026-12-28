@@ -405,15 +405,15 @@ func _spawn_attack_arc(at: Vector2, theme: int = 0, facing_left: bool = false) -
 	arc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arc.position = at
 	arc.rotation = PI if facing_left else 0.0
-	arc.scale = Vector2(0.30, 0.30)
+	arc.scale = Vector2(0.22, 0.22)
 	arc.z_index = 17
 	add_child(arc)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(arc, "scale", Vector2(0.50, 0.50), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arc, "scale", Vector2(0.34, 0.34), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(arc, "modulate:a", 0.0, 0.18)
 	tw.chain().tween_callback(arc.queue_free)
 
-func _spawn_impact_vfx(at: Vector2, theme: int = 0, size: float = 0.42) -> void:
+func _spawn_impact_vfx(at: Vector2, theme: int = 0, size: float = 0.20) -> void:
 	var impact := Sprite2D.new()
 	impact.texture = _combat_vfx_texture(clampi(theme, 0, 3), 2)
 	impact.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -442,14 +442,14 @@ func _spawn_ranged_bolt(from_pos: Vector2, to_pos: Vector2, col: Color, on_hit: 
 	bolt.z_index = 16
 	var travel := to_pos - from_pos
 	bolt.rotation = travel.angle()
-	bolt.scale = Vector2(0.34, 0.34)
+	bolt.scale = Vector2(0.16, 0.16)
 	add_child(bolt)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(bolt, "position", to_pos, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(bolt, "scale", Vector2(0.27, 0.27), 0.34)
+	tw.tween_property(bolt, "scale", Vector2(0.13, 0.13), 0.34)
 	tw.chain().tween_callback(func():
 		bolt.queue_free()
-		_spawn_impact_vfx(to_pos, theme, 0.34)
+		_spawn_impact_vfx(to_pos, theme, 0.18)
 		if on_hit.is_valid():
 			on_hit.call()
 	)
@@ -459,7 +459,7 @@ func _apply_enemy_damage(dmg_i: int, is_crit: bool, prefix: String = "") -> void
 		return
 	_enemy_hp = maxf(0.0, _enemy_hp - dmg_i)
 	_enemy_hp_bar.value = _enemy_hp
-	_spawn_impact_vfx(_enemy_sprite.position + Vector2(-14, -30), 0 if not is_crit else 2, 0.48 if is_crit else 0.34)
+	_spawn_impact_vfx(_enemy_sprite.position + Vector2(-14, -30), 0 if not is_crit else 2, 0.24 if is_crit else 0.18)
 	_enemy_anim_row = 3
 	_enemy_frame = 0
 	if is_crit:
@@ -518,7 +518,7 @@ func _enemy_attack() -> void:
 func _damage_hero(dmg: int) -> void:
 	_hero_hp = maxf(0.0, _hero_hp - dmg)
 	_hero_hp_bar.value = _hero_hp
-	_spawn_impact_vfx(_hero.position + Vector2(0, -38), 1, 0.36)
+	_spawn_impact_vfx(_hero.position + Vector2(0, -38), 1, 0.18)
 	_spawn_floating_text("-%d" % dmg, _hero.position + Vector2(-8, -68), Color("#D95763"), 10)
 	if _hero_hp <= 0.0:
 		_hero_hp = _hero_max_hp
