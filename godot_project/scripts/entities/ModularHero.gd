@@ -90,7 +90,7 @@ func _build_articulated_rig() -> void:
 	# Head Anchor — Exact Equipped HD Helmet (+2, -39 relative to waist)
 	_helm_sp = Sprite2D.new()
 	_helm_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_helm_sp.position = Vector2(2, -39)
+	_helm_sp.position = Vector2(2, -36)
 	_helm_sp.centered = true
 	_waist_pivot.add_child(_helm_sp)
 
@@ -98,7 +98,7 @@ func _build_articulated_rig() -> void:
 	# Left Hand Anchor — Exact Equipped HD Offhand Shield / Dagger / Grimoire
 	_offhand_sp = Sprite2D.new()
 	_offhand_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_offhand_sp.position = Vector2(-17, -8)
+	_offhand_sp.position = Vector2(-16, -5)
 	_offhand_sp.centered = true
 	_offhand_sp.z_index = 5
 	_waist_pivot.add_child(_offhand_sp)
@@ -148,16 +148,15 @@ func _apply_equipment_layer_visibility() -> void:
 	_helm_sp.visible = _helm_sp.texture != null
 	_weapon_sp.visible = _weapon_sp.texture != null
 	_acc_sp.visible = _acc_sp.texture != null
-	_offhand_sp.visible = false
+	_offhand_sp.visible = _offhand_sp.texture != null
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
 	refresh_equipment()
 
 func _get_armor_body_tier() -> int:
-	# The base armor silhouette is fixed. Only helmet, cloak and main weapon
-	# are rendered as modular layers; other gear affects stats, not the sprite. 
-	return 1
+	# Match the body silhouette to the best equipped armor tier (1..5).
+	return GameState.get_visual_hero_tier()
 
 func refresh_equipment() -> void:
 	var eq: Dictionary = GameState.state.get("equipped", {})
@@ -219,8 +218,8 @@ func refresh_equipment() -> void:
 	else:
 		_acc_sp.texture = null
 		_acc_sp.visible = false
-	# All remaining armor pieces and offhand stay integrated into the fixed base silhouette.
-	_offhand_sp.visible = false
+	# Keep the secondary-hand item visible at its anatomical anchor.
+	_offhand_sp.visible = _offhand_sp.texture != null
 
 	var has_leg := body_tier >= 5
 	for slot in GameData.EQUIPMENT_SLOTS:
