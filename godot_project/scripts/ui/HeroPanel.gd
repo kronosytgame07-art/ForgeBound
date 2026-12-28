@@ -104,7 +104,7 @@ func _build_ui() -> void:
 	upg_btns.add_child(_upgrade_btn)
 
 	_evolve_btn = Button.new()
-	_evolve_btn.text = "Évoluer (★)"
+	_evolve_btn.text = "ÉVOLUER"
 	_evolve_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	PixelTheme.style_button(_evolve_btn, "gold")
 	_evolve_btn.pressed.connect(func(): GameState.evolve_equipped_slot(_selected_slot))
@@ -179,12 +179,12 @@ func _refresh() -> void:
 	if typeof(sel) == TYPE_DICTIONARY:
 		var ilvl := int(sel.get("level", 1))
 		var evo := int(sel.get("evolution", 0))
-		var stars := "★".repeat(evo) if evo > 0 else ""
-		_slot_detail_lbl.text = "%s : %s +%d %s" % [GameData.SLOT_LABELS[_selected_slot], sel["name"], ilvl, stars]
+		var evolution_label := "ÉVO %d" % evo if evo > 0 else ""
+		_slot_detail_lbl.text = "%s : %s +%d %s" % [GameData.SLOT_LABELS[_selected_slot], sel["name"], ilvl, evolution_label]
 		_upgrade_btn.disabled = false
 		_upgrade_btn.text = "Améliorer (%d Or / %d Br.)" % [40 + ilvl * 25, 5 + ilvl * 3]
 		_evolve_btn.disabled = evo >= 3
-		_evolve_btn.text = "Max ★3" if evo >= 3 else "Évoluer ★%d (%d Éclats)" % [evo + 1, 5 + evo * 6]
+		_evolve_btn.text = "ÉVOLUTION MAX" if evo >= 3 else "ÉVOLUER · RANG %d (%d ÉCLATS)" % [evo + 1, 5 + evo * 6]
 	else:
 		_slot_detail_lbl.text = "%s : Emplacement vide — Forgez pour équiper !" % GameData.SLOT_LABELS[_selected_slot]
 		_upgrade_btn.disabled = true
