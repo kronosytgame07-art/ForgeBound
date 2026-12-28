@@ -32,12 +32,12 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var room_p := PixelTheme.make_panel("res://assets/ui/panel_copper_frame.png", 4)
-	room_p.custom_minimum_size = Vector2(0, 112)
+	room_p.custom_minimum_size = Vector2(0, 88)
 	root.add_child(room_p)
 
 	var clip := Control.new()
 	clip.clip_contents = true
-	clip.custom_minimum_size = Vector2(0, 104)
+	clip.custom_minimum_size = Vector2(0, 80)
 	room_p.add_child(clip)
 
 	var bg := TextureRect.new()
@@ -88,7 +88,7 @@ func _build_ui() -> void:
 	roster_head.add_child(_roster_hint)
 
 	_roster_scroll = ScrollContainer.new()
-	_roster_scroll.custom_minimum_size = Vector2(0, 106)
+	_roster_scroll.custom_minimum_size = Vector2(0, 94)
 	_roster_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -113,7 +113,7 @@ func _build_ui() -> void:
 	iv.add_child(showcase)
 
 	_preview = TextureRect.new()
-	_preview.custom_minimum_size = Vector2(92, 92)
+	_preview.custom_minimum_size = Vector2(76, 76)
 	_preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -262,7 +262,7 @@ func _refresh() -> void:
 		var unlocked := bool(f.get("unlocked", false))
 		var equipped := bool(f.get("equipped", false))
 		var card := PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 3)
-		card.custom_minimum_size = Vector2(92, 98)
+		card.custom_minimum_size = Vector2(90, 86)
 		card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		_roster_row.add_child(card)
 
@@ -271,7 +271,7 @@ func _refresh() -> void:
 		card.add_child(card_v)
 
 		var portrait := TextureRect.new()
-		portrait.custom_minimum_size = Vector2(82, 58)
+		portrait.custom_minimum_size = Vector2(80, 50)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -279,7 +279,7 @@ func _refresh() -> void:
 		card_v.add_child(portrait)
 
 		var select_btn := Button.new()
-		select_btn.custom_minimum_size = Vector2(84, 27)
+		select_btn.custom_minimum_size = Vector2(82, 24)
 		select_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		select_btn.text = ("ÉQUIPÉ" if equipped else (str(f.get("name", species)) if unlocked else "VERROUILLÉ"))
 		PixelTheme.style_button(select_btn, "gold" if species == _selected_species else ("copper" if equipped else "dark"))
