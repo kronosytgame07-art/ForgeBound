@@ -16,7 +16,7 @@ static func panel_style(tex_path: String, margin: int = 8) -> StyleBoxTexture:
 
 static func style_button(btn: Button, variant: String = "copper") -> void:
 	var mapped := variant if variant in ["gold", "copper", "blood", "dark"] else "copper"
-	var plate_path := "res://assets/ui/buttons/btn_px_%s.png" % mapped
+	var plate_path := "res://assets/ui/buttons/btn_px_%s.svg" % mapped
 	var sb_n := panel_style(plate_path, 10)
 	sb_n.content_margin_top = 5
 	sb_n.content_margin_bottom = 5
