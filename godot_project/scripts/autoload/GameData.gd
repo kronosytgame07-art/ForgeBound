@@ -365,7 +365,7 @@ const FAMILIAR_META := {
 	},
 }
 
-const FAMILIAR_SLOT_LEVELS := [1, 4, 8]
+const FAMILIAR_SLOT_LEVELS := [1, 8, 24]
 
 const EGG_TIERS := {
 	1: {"name": "Œuf Commun", "rarity": "common", "duration_sec": 7200},
