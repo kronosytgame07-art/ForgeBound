@@ -25,7 +25,7 @@ jobs:
       - name: Install Godot 4.3 Web export templates
         run: |
           apt-get update
-          apt-get install -y curl unzip
+          apt-get install -y curl unzip librsvg2-bin
           mkdir -p "$HOME/.local/share/godot/export_templates"
           curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
           unzip -q /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates"
@@ -38,7 +38,43 @@ jobs:
           godot --headless --path godot_project --export-release "Web" ../build/index.html
       - name: Prepare GitHub Pages files
         run: |
+          set -e
           test -f build/index.html
+          mkdir -p build/icons
+          cp godot_project/assets/ui/icons/forgebound_app_icon.svg build/forgebound-icon.svg
+          rsvg-convert -w 180 -h 180 godot_project/assets/ui/icons/forgebound_app_icon.svg -o build/apple-touch-icon.png
+          rsvg-convert -w 32 -h 32 godot_project/assets/ui/icons/forgebound_app_icon.svg -o build/favicon-32.png
+          rsvg-convert -w 192 -h 192 godot_project/assets/ui/icons/forgebound_app_icon.svg -o build/icons/icon-192.png
+          rsvg-convert -w 512 -h 512 godot_project/assets/ui/icons/forgebound_app_icon.svg -o build/icons/icon-512.png
+          cat > build/manifest.webmanifest <<'EOF'
+          {
+            "name": "FORGEBOUND — L'Ère des Cendres",
+            "short_name": "FORGEBOUND",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0b0910",
+            "theme_color": "#17111d",
+            "icons": [
+              {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+            ]
+          }
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("build/index.html")
+          html = page.read_text(encoding="utf-8")
+          tags = '''
+          <meta name="theme-color" content="#17111d">
+          <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+          <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+          <link rel="manifest" href="./manifest.webmanifest">
+          '''
+          if "</head>" not in html:
+              raise SystemExit("Generated Godot page has no closing head tag; cannot attach app icon metadata.")
+          html = html.replace("</head>", tags + "\\n</head>", 1)
+          page.write_text(html, encoding="utf-8")
+          PY
           touch build/.nojekyll
           cat > build/README-WEB.txt <<'EOF'
           FORGEBOUND — Web build
