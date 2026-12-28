@@ -17,6 +17,7 @@ const TREE_LAYOUT := [
 var _selected_id: String = "furnace_heat"
 var _canvas: Control
 var _node_btns: Dictionary = {}
+var _tree_positions: Dictionary = {}
 var _insp_title: Label
 var _insp_desc: Label
 var _insp_btn: Button
@@ -46,7 +47,9 @@ func _build_ui() -> void:
 
 	_canvas = Control.new()
 	_canvas.custom_minimum_size = Vector2(340, 184)
+	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_draw_branches)
+	_canvas.resized.connect(_layout_nodes)
 	tree_panel.add_child(_canvas)
 
 	var skill_atlas := load(SKILL_ATLAS) as Texture2D
@@ -54,9 +57,8 @@ func _build_ui() -> void:
 		var spec: Dictionary = TREE_LAYOUT[index]
 		var tid: String = spec["id"]
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(42, 42)
+		btn.custom_minimum_size = Vector2(36, 36)
 		btn.size = Vector2(42, 42)
-		btn.position = spec["pos"] - Vector2(21, 21)
 		var skill_icon := AtlasTexture.new()
 		skill_icon.atlas = skill_atlas
 		skill_icon.region = Rect2(Vector2((index % 4) * 48, int(index / 4) * 48), Vector2(48, 48))
@@ -71,6 +73,9 @@ func _build_ui() -> void:
 		)
 		_canvas.add_child(btn)
 		_node_btns[tid] = btn
+
+	_layout_nodes()
+	call_deferred("_layout_nodes")
 
 	var insp := PixelTheme.make_panel("res://assets/ui/panel_gold_ornate.png", 6)
 	root.add_child(insp)
@@ -88,11 +93,26 @@ func _build_ui() -> void:
 	_insp_btn.pressed.connect(func(): GameState.upgrade_tech(_selected_id))
 	iv.add_child(_insp_btn)
 
+func _layout_nodes() -> void:
+	if _canvas == null or _canvas.size.x <= 0.0 or _canvas.size.y <= 0.0:
+		return
+	var scale_factor := minf(_canvas.size.x / 340.0, _canvas.size.y / 184.0)
+	var offset := (_canvas.size - Vector2(340.0, 184.0) * scale_factor) * 0.5
+	_tree_positions.clear()
+	for spec in TREE_LAYOUT:
+		var tid: String = spec["id"]
+		var center: Vector2 = offset + Vector2(spec["pos"]) * scale_factor
+		var node_size := clampf(42.0 * scale_factor, 34.0, 42.0)
+		var btn: Button = _node_btns[tid]
+		btn.custom_minimum_size = Vector2(node_size, node_size)
+		btn.size = Vector2(node_size, node_size)
+		btn.position = center - Vector2(node_size, node_size) * 0.5
+		_tree_positions[tid] = center
+	_canvas.queue_redraw()
+
 func _draw_branches() -> void:
 	var tech: Dictionary = GameState.state.get("tech", {})
-	var pos_map := {}
-	for s in TREE_LAYOUT:
-		pos_map[s["id"]] = s["pos"]
+	var pos_map := _tree_positions
 	for s in TREE_LAYOUT:
 		var req: String = s["req"]
 		if req == "":
