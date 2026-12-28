@@ -118,7 +118,7 @@ func _draw_branches() -> void:
 	var pos_map := _tree_positions
 	for s in TREE_LAYOUT:
 		var req: String = s["req"]
-		if req == "":
+		if req == "" or not pos_map.has(req) or not pos_map.has(s["id"]):
 			continue
 		var p_rank := int(tech.get(req, 0))
 		var c_rank := int(tech.get(s["id"], 0))
