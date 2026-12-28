@@ -593,7 +593,7 @@ func evolve_equipped_slot(slot: String) -> bool:
 	item["evolution"] = evo + 1
 	item["tier"] = mini(5, int(item.get("tier", 1)) + 1)
 	AudioManager.play_sfx("forge_legendary")
-	toast_message.emit("%s évolue au Rang ★%d !" % [item["name"], evo + 1], GameData.PALETTE["ember"])
+	toast_message.emit("%s évolue au rang %d !" % [item["name"], evo + 1], GameData.PALETTE["ember"])
 	equipment_changed.emit()
 	mark_dirty()
 	return true
