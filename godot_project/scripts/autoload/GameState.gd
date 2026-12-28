@@ -276,14 +276,11 @@ func get_max_familiar_slots(lvl_override: int = -1) -> int:
 
 func normalize_familiar_state() -> void:
 	var fams: Array = state.get("familiars", [])
-	var equipped_count := 0
 	for fam in fams:
 		if typeof(fam) != TYPE_DICTIONARY:
 			continue
 		fam["unlocked"] = bool(fam.get("unlocked", false))
 		fam["equipped"] = bool(fam.get("equipped", false)) and bool(fam.get("unlocked", false))
-		if fam["equipped"]:
-			equipped_count += 1
 	# An empty team is valid: players may freely unequip every familiar
 	# before choosing a replacement. Combat code already handles an empty list.
 	var max_slots := get_max_familiar_slots()
