@@ -386,7 +386,7 @@ func _familiar_attack() -> void:
 	if _fam_species == "ash_wolf":
 		var tw := create_tween()
 		tw.tween_property(_familiar_sprite, "position:x", _enemy_base_x - 36.0, 0.22)
-		tw.tween_callback(func(): _apply_enemy_damage(dmg_i, false, "★"))
+		tw.tween_callback(func(): _apply_enemy_damage(dmg_i, false))
 		tw.tween_property(_familiar_sprite, "position:x", 44.0, 0.24)
 	else:
 		var col := GameData.PALETTE["ember"] if _fam_species == "ember_dragon" else Color("#B98FF0")
