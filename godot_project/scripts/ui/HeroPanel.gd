@@ -117,7 +117,7 @@ func _item_icon(item: Dictionary) -> Texture2D:
 	var sprite_id := str(item.get("spriteId", ""))
 	if sprite_id.is_empty():
 		return null
-	var path := GameData.get_item_icon_path(sprite_id)
+	var path := GameData.get_item_icon_path_for_item(item)
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	return null
