@@ -30,7 +30,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_game_shell()
 	_build_title_auth_overlay()
-	_title_overlay.visible = true # Le menu principal est toujours affiché au démarrage.
+	_title_overlay.visible = false # Entrée directe en jeu ; le panneau de compte reste accessible via le bouton Compte.
 	_build_offline_modal()
 	_build_toast()
 
