@@ -7,6 +7,8 @@ var _stats_lbl: Label
 var _selected_slot: String = "main_weapon"
 var _slot_buttons: Dictionary = {}
 var _slot_detail_lbl: Label
+var _slot_detail_icon: TextureRect
+var _slot_detail_frame: TextureRect
 var _upgrade_btn: Button
 var _evolve_btn: Button
 var _inv_grid: VBoxContainer
@@ -89,8 +91,35 @@ func _build_ui() -> void:
 	upg_v.add_theme_constant_override("separation", 4)
 	upg_panel.add_child(upg_v)
 
+	var detail_row := HBoxContainer.new()
+	detail_row.add_theme_constant_override("separation", 8)
+	upg_v.add_child(detail_row)
+
+	_slot_detail_frame = TextureRect.new()
+	_slot_detail_frame.texture = load("res://assets/ui/slot_empty.png")
+	_slot_detail_frame.custom_minimum_size = Vector2(52, 52)
+	_slot_detail_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot_detail_frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot_detail_frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	detail_row.add_child(_slot_detail_frame)
+
+	_slot_detail_icon = TextureRect.new()
+	_slot_detail_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_slot_detail_icon.offset_left = 5
+	_slot_detail_icon.offset_top = 5
+	_slot_detail_icon.offset_right = -5
+	_slot_detail_icon.offset_bottom = -5
+	_slot_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot_detail_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_slot_detail_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slot_detail_frame.add_child(_slot_detail_icon)
+
 	_slot_detail_lbl = PixelTheme.make_label("Sélectionnez un emplacement", 10, GameData.PALETTE["gold"])
-	upg_v.add_child(_slot_detail_lbl)
+	_slot_detail_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slot_detail_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_slot_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_row.add_child(_slot_detail_lbl)
 
 	var upg_btns := HBoxContainer.new()
 	upg_btns.add_theme_constant_override("separation", 6)
@@ -124,7 +153,7 @@ func _build_ui() -> void:
 
 func _create_slot_tile(slot: String) -> Control:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(38, 38)
+	btn.custom_minimum_size = Vector2(42, 42)
 	btn.flat = true
 	btn.tooltip_text = str(GameData.SLOT_LABELS.get(slot, slot))
 
@@ -139,6 +168,10 @@ func _create_slot_tile(slot: String) -> Control:
 	var ic := TextureRect.new()
 	ic.name = "Icon"
 	ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ic.offset_left = 4
+	ic.offset_top = 4
+	ic.offset_right = -4
+	ic.offset_bottom = -4
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -177,6 +210,10 @@ func _refresh() -> void:
 	# Selected slot details
 	var sel = eq.get(_selected_slot, null)
 	if typeof(sel) == TYPE_DICTIONARY:
+		var selected_icon_path := GameData.get_item_icon_path(str(sel.get("spriteId", "")))
+		_slot_detail_icon.texture = load(selected_icon_path) if ResourceLoader.exists(selected_icon_path) else null
+		var selected_rarity: Dictionary = GameData.RARITY_INFO.get(str(sel.get("rarity", "common")), GameData.RARITY_INFO["common"])
+		_slot_detail_frame.texture = load(str(selected_rarity["slot_tex"]))
 		var ilvl := int(sel.get("level", 1))
 		var evo := int(sel.get("evolution", 0))
 		var evolution_label := "ÉVO %d" % evo if evo > 0 else ""
@@ -186,6 +223,8 @@ func _refresh() -> void:
 		_evolve_btn.disabled = evo >= 3
 		_evolve_btn.text = "ÉVOLUTION MAX" if evo >= 3 else "ÉVOLUER · RANG %d (%d ÉCLATS)" % [evo + 1, 5 + evo * 6]
 	else:
+		_slot_detail_icon.texture = null
+		_slot_detail_frame.texture = load("res://assets/ui/slot_empty.png")
 		_slot_detail_lbl.text = "%s : Emplacement vide — Forgez pour équiper !" % GameData.SLOT_LABELS[_selected_slot]
 		_upgrade_btn.disabled = true
 		_evolve_btn.disabled = true
@@ -208,7 +247,7 @@ func _refresh() -> void:
 		var r_info: Dictionary = GameData.RARITY_INFO.get(str(item.get("rarity", "common")), GameData.RARITY_INFO["common"])
 		var slot_bg := TextureRect.new()
 		slot_bg.texture = load(str(r_info["slot_tex"]))
-		slot_bg.custom_minimum_size = Vector2(34, 34)
+		slot_bg.custom_minimum_size = Vector2(38, 38)
 		slot_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(slot_bg)
 
@@ -217,6 +256,12 @@ func _refresh() -> void:
 		if ResourceLoader.exists(p):
 			icon.texture = load(p)
 		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon.offset_left = 4
+		icon.offset_top = 4
+		icon.offset_right = -4
+		icon.offset_bottom = -4
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		slot_bg.add_child(icon)
 
