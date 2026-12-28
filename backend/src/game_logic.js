@@ -129,13 +129,26 @@ export function computeDerivedStats(state) {
   const hpTechPct = (Number(tech.draconic_temper || 0) * 0.1) + (Number(tech.ancient_runes || 0) * 0.06);
   crit += Number(tech.blood_precision || 0) * 0.025;
 
+  // Keep server calculations in lockstep with GameState.get_equipped_familiars():
+  // one slot at level 1, two at level 8, and three at level 24.
   const familiars = Array.isArray(state?.familiars) ? state.familiars : [];
-  const activeFam = familiars.find((f) => f.unlocked && f.equipped);
+  const familiarSlots = level >= 24 ? 3 : level >= 8 ? 2 : 1;
+  const equippedFamiliars = familiars
+    .filter((f) => f && f.unlocked && f.equipped)
+    .slice(0, familiarSlots);
   let famAtkPct = 0;
-  if (activeFam) {
-    const famScale = 1 + (Math.max(1, Number(activeFam.level || 1)) - 1) * 0.08 + (Math.max(1, Number(activeFam.evolution || 1)) - 1) * 0.35;
-    famAtkPct = Number(activeFam.bonusAtkPct || 0.08) * famScale * (1 + Number(tech.familiar_bond || 0) * 0.12);
-    crit += Number(activeFam.bonusCrit || 0.02) * (1 + (Math.max(1, Number(activeFam.evolution || 1)) - 1) * 0.25);
+  for (const familiar of equippedFamiliars) {
+    const famScale =
+      1 +
+      (Math.max(1, Number(familiar.level || 1)) - 1) * 0.08 +
+      (Math.max(1, Number(familiar.evolution || 1)) - 1) * 0.35;
+    famAtkPct +=
+      Number(familiar.bonusAtkPct || 0.08) *
+      famScale *
+      (1 + Number(tech.familiar_bond || 0) * 0.12);
+    crit +=
+      Number(familiar.bonusCrit || 0.02) *
+      (1 + (Math.max(1, Number(familiar.evolution || 1)) - 1) * 0.25);
   }
 
   hp = Math.round(hp * (1 + hpTechPct));
