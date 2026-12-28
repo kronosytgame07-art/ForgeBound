@@ -72,7 +72,7 @@ jobs:
           '''
           if "</head>" not in html:
               raise SystemExit("Generated Godot page has no closing head tag; cannot attach app icon metadata.")
-          html = html.replace("</head>", tags + "\\n</head>", 1)
+          html = html.replace("</head>", tags + "\n</head>", 1)
           page.write_text(html, encoding="utf-8")
           PY
           touch build/.nojekyll
