@@ -107,7 +107,12 @@ func _build_articulated_rig() -> void:
 
 func set_paperdoll_mode(enabled: bool) -> void:
 	use_full_paperdoll = enabled
-	refresh_equipment()
+	_apply_equipment_layer_visibility()
+
+func _apply_equipment_layer_visibility() -> void:
+	# HD preview keeps the base armor visible; layered mode overlays every equipped piece.
+	for layer in [_helm_sp, _offhand_sp, _weapon_sp, _acc_sp]:
+		layer.visible = not use_full_paperdoll and layer.texture != null
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
@@ -192,6 +197,7 @@ func refresh_equipment() -> void:
 		if typeof(it) == TYPE_DICTIONARY and str(it.get("rarity", "")) in ["legendary", "mythic"]:
 			has_leg = true
 	_ember_particles.emitting = has_leg
+	_apply_equipment_layer_visibility()
 
 func play_anim(anim_name: String, _fps: float = 8.0, _one_shot: bool = false) -> void:
 	if anim_name == "attack" or anim_name == "forge_strike":
