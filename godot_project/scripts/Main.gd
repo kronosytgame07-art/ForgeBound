@@ -59,7 +59,7 @@ func _build_game_shell() -> void:
 
 	# 1. TOP SCULPTED HUD (48px)
 	var hud_p := PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 4)
-	hud_p.custom_minimum_size = Vector2(360, 48)
+	hud_p.custom_minimum_size = Vector2(0, 48)
 	main_v.add_child(hud_p)
 
 	var hud_v := VBoxContainer.new()
@@ -114,7 +114,7 @@ func _build_game_shell() -> void:
 	# 2. PERSISTENT LIVE COMBAT ARENA VIEWPORT (224px tall)
 	var arena_clip := Control.new()
 	arena_clip.clip_contents = true
-	arena_clip.custom_minimum_size = Vector2(360, 224)
+	arena_clip.custom_minimum_size = Vector2(0, 224)
 	main_v.add_child(arena_clip)
 
 	_battle_arena = BattleArena.new()
@@ -144,7 +144,7 @@ func _build_game_shell() -> void:
 
 	# 4. Bottom navigation — compact engraved tabs with dedicated icon and label layers.
 	var nav_p := PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 4)
-	nav_p.custom_minimum_size = Vector2(360, 58)
+	nav_p.custom_minimum_size = Vector2(0, 58)
 	main_v.add_child(nav_p)
 
 	var nav_h := HBoxContainer.new()
@@ -165,7 +165,7 @@ func _build_game_shell() -> void:
 		var btn := Button.new()
 		btn.flat = true
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(44, 48)
+		btn.custom_minimum_size = Vector2(0, 48)
 		btn.add_theme_stylebox_override("normal", _nav_style(false, false))
 		btn.add_theme_stylebox_override("hover", _nav_style(false, true))
 		btn.add_theme_stylebox_override("pressed", _nav_style(true, false))
