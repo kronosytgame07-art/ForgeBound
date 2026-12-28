@@ -261,9 +261,9 @@ func _spawn_next_enemy() -> void:
 	_enemy_hp_bar.value = _enemy_hp
 	var display_name := str(base["name"])
 	if is_boss:
-		display_name = "☠ " + display_name
+		display_name = "[BOSS] " + display_name
 	elif is_elite:
-		display_name = "★ " + display_name + " (Élite)"
+		display_name = "[ÉLITE] " + display_name
 	_enemy_name_lbl.text = display_name
 	_enemy_name_lbl.add_theme_color_override("font_color", GameData.PALETTE["ember"] if is_boss else (GameData.PALETTE["gold"] if is_elite else GameData.PALETTE["ash"]))
 
