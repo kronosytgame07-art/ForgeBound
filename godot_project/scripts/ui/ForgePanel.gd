@@ -384,6 +384,9 @@ func _on_item_forged(item: Dictionary) -> void:
 	if _auto_forge and not meets_rarity:
 		GameState.salvage_item(str(item.get("id", "")))
 		_last_forged_item = {}
+		_equip_btn.disabled = true
+		_keep_btn.disabled = true
+		_salvage_btn.disabled = true
 		_reveal_icon.texture = null
 		_reveal_title.text = "OBJET RECYCLÉ · %s" % str(r_info["label"]).to_upper()
 		_reveal_stats.text = "Recherche d'un objet %s ou supérieur…" % _auto_min_rarity.to_upper()
