@@ -324,16 +324,30 @@ func grant_combat_rewards(gold: int, xp: int, embers: int, shards: int = 0) -> v
 func advance_wave() -> void:
 	var wave := int(state.get("wave", 1)) + 1
 	var stage := int(state.get("stage", 1))
+	var era := clampi(int(state.get("era", 1)), 1, GameData.ERAS.size())
 	if wave > 5:
 		wave = 1
-		stage = mini(10, stage + 1)
-		state["maxStage"] = maxi(int(state.get("maxStage", 1)), stage)
+		if stage >= 10:
+			if era < GameData.ERAS.size():
+				era += 1
+				stage = 1
+				state["maxEra"] = maxi(int(state.get("maxEra", 1)), era)
+				state["maxStage"] = 1
+				toast_message.emit("ÈRE %d DÉBLOQUÉE : %s !" % [era, str(GameData.ERAS[era - 1]["name"])], GameData.PALETTE["gold"])
+			else:
+				# Keep the final era playable after its last stage.
+				stage = 10
+				toast_message.emit("Dernière ère maîtrisée — les vagues continuent !", GameData.PALETTE["gold"])
+		else:
+			stage += 1
+			state["maxStage"] = maxi(int(state.get("maxStage", 1)), stage)
+			toast_message.emit("Étape %d-%d débloquée ! (+3 Charges d'Enclume)" % [era, stage], GameData.PALETTE["ember"])
 		state["anvilCharges"] = int(state.get("anvilCharges", 0)) + 3
-		toast_message.emit("Étape 1-%d débloquée ! (+3 Charges d'Enclume)" % stage, GameData.PALETTE["ember"])
+	state["era"] = era
 	state["wave"] = wave
 	state["stage"] = stage
-	var is_boss := (stage == 10 and wave == 5) or (stage % 5 == 0 and wave == 5)
-	stage_changed.emit(int(state.get("era", 1)), stage, wave, is_boss)
+	var is_boss := wave == 5
+	stage_changed.emit(era, stage, wave, is_boss)
 	mark_dirty()
 
 const FORGE_LEVEL_TABLE := [
