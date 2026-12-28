@@ -144,9 +144,11 @@ func set_paperdoll_mode(enabled: bool) -> void:
 	_apply_equipment_layer_visibility()
 
 func _apply_equipment_layer_visibility() -> void:
-	# Never hide equipped visual layers when switching preview modes.
-	for layer in [_helm_sp, _offhand_sp, _weapon_sp, _acc_sp]:
-		layer.visible = layer.texture != null
+	# Only the helmet, cape and main weapon are modular character visuals.
+	_helm_sp.visible = _helm_sp.texture != null
+	_weapon_sp.visible = _weapon_sp.texture != null
+	_acc_sp.visible = _acc_sp.texture != null
+	_offhand_sp.visible = false
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
