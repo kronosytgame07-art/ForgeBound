@@ -148,6 +148,7 @@ func _load_local_save() -> void:
 	var parsed = JSON.parse_string(f.get_as_text())
 	if typeof(parsed) == TYPE_DICTIONARY and parsed.has("equipped"):
 		state = parsed
+		normalize_familiar_state()
 		var now := int(Time.get_unix_time_from_system())
 		var elapsed := maxi(0, now - int(state.get("lastSavedUnix", now)))
 		if elapsed >= 60:
@@ -196,6 +197,7 @@ func claim_offline_rewards() -> void:
 func _on_auth_completed(success: bool, data: Dictionary) -> void:
 	if success and data.has("save") and typeof(data["save"]) == TYPE_DICTIONARY and data["save"].has("state"):
 		state = data["save"]["state"]
+		normalize_familiar_state()
 		save_local()
 		state_changed.emit()
 		equipment_changed.emit()
@@ -206,6 +208,7 @@ func _on_cloud_save_loaded(success: bool, data: Dictionary) -> void:
 		return
 	if data.has("state") and typeof(data["state"]) == TYPE_DICTIONARY:
 		state = data["state"]
+		normalize_familiar_state()
 		save_local()
 		state_changed.emit()
 		equipment_changed.emit()
@@ -269,19 +272,37 @@ func get_max_familiar_slots(lvl_override: int = -1) -> int:
 			slots = maxi(slots, GameData.FAMILIAR_SLOT_LEVELS.find(req) + 1)
 	return clampi(slots, 1, 3)
 
+func normalize_familiar_state() -> void:
+	var fams: Array = state.get("familiars", [])
+	var equipped_count := 0
+	for fam in fams:
+		if typeof(fam) != TYPE_DICTIONARY:
+			continue
+		fam["unlocked"] = bool(fam.get("unlocked", false))
+		fam["equipped"] = bool(fam.get("equipped", false)) and bool(fam.get("unlocked", false))
+		if fam["equipped"]:
+			equipped_count += 1
+	if equipped_count == 0:
+		for fam in fams:
+			if typeof(fam) == TYPE_DICTIONARY and bool(fam.get("unlocked", false)):
+				fam["equipped"] = true
+				break
+	var max_slots := get_max_familiar_slots()
+	var kept := 0
+	for fam in fams:
+		if typeof(fam) == TYPE_DICTIONARY and bool(fam.get("equipped", false)):
+			kept += 1
+			if kept > max_slots:
+				fam["equipped"] = false
+	state["familiars"] = fams
+
 func get_equipped_familiars() -> Array:
 	var max_slots := get_max_familiar_slots()
 	var res: Array = []
-	for f in state.get("familiars", []):
-		if f.get("unlocked", false) and f.get("equipped", false):
-			res.append(f)
+	for fam in state.get("familiars", []):
+		if typeof(fam) == TYPE_DICTIONARY and bool(fam.get("unlocked", false)) and bool(fam.get("equipped", false)):
+			res.append(fam)
 			if res.size() >= max_slots:
-				break
-	if res.is_empty():
-		for f in state.get("familiars", []):
-			if f.get("unlocked", false):
-				f["equipped"] = true
-				res.append(f)
 				break
 	return res
 
@@ -579,33 +600,45 @@ func evolve_equipped_slot(slot: String) -> bool:
 
 func unlock_or_equip_familiar(species: String) -> void:
 	var fams: Array = state.get("familiars", [])
-	for f in fams:
-		if f["species"] == species:
-			if not f["unlocked"]:
-				var cost := int(GameData.FAMILIAR_META[species]["unlock_shards"])
-				if int(state.get("dragonShards", 0)) < cost:
-					toast_message.emit("Requiert %d Éclats Draconiques." % cost, GameData.PALETTE["blood"])
-					return
-				state["dragonShards"] = int(state["dragonShards"]) - cost
-				f["unlocked"] = true
-				var codex: Array = state.get("codex", [])
-				if not codex.has(species):
-					codex.append(species)
-				AudioManager.play_sfx("forge_legendary")
-				toast_message.emit("%s invoqué !" % f["name"], GameData.PALETTE["gold"])
-			var max_slots := get_max_familiar_slots()
-			var cur_eq := get_equipped_familiars()
-			if f.get("equipped", false):
-				if cur_eq.size() > 1:
-					f["equipped"] = false
-			else:
-				if cur_eq.size() >= max_slots:
-					cur_eq[cur_eq.size() - 1]["equipped"] = false
-				f["equipped"] = true
-			AudioManager.play_sfx("ui_click")
-			familiar_changed.emit()
-			mark_dirty()
-			return
+	for fam in fams:
+		if typeof(fam) != TYPE_DICTIONARY or str(fam.get("species", "")) != species:
+			continue
+		var meta: Dictionary = GameData.FAMILIAR_META.get(species, {})
+		if not bool(fam.get("unlocked", false)):
+			var unlock_cost := int(meta.get("unlock_shards", 0))
+			if int(state.get("dragonShards", 0)) < unlock_cost:
+				toast_message.emit("Requiert %d Éclats Draconiques." % unlock_cost, GameData.PALETTE["blood"])
+				return
+			state["dragonShards"] = int(state.get("dragonShards", 0)) - unlock_cost
+			fam["unlocked"] = true
+			var codex: Array = state.get("codex", [])
+			if not codex.has(species):
+				codex.append(species)
+			state["codex"] = codex
+			toast_message.emit("%s invoqué !" % str(fam.get("name", species)), GameData.PALETTE["gold"])
+
+		var current: Array = []
+		for other in fams:
+			if typeof(other) == TYPE_DICTIONARY and bool(other.get("unlocked", false)) and bool(other.get("equipped", false)):
+				current.append(other)
+		if bool(fam.get("equipped", false)):
+			if current.size() <= 1:
+				toast_message.emit("Vous devez garder au moins un familier actif.", GameData.PALETTE["copper"])
+				return
+			fam["equipped"] = false
+			toast_message.emit("%s retiré de l'équipe." % str(fam.get("name", species)), GameData.PALETTE["ash"])
+		else:
+			if current.size() >= get_max_familiar_slots():
+				var replaced: Dictionary = current[0]
+				replaced["equipped"] = false
+			fam["equipped"] = true
+			toast_message.emit("%s rejoint votre équipe !" % str(fam.get("name", species)), GameData.PALETTE["gold"])
+		state["familiars"] = fams
+		AudioManager.play_sfx("ui_click")
+		familiar_changed.emit()
+		mark_dirty()
+		return
+	toast_message.emit("Familier introuvable.", GameData.PALETTE["blood"])
 
 func feed_or_evolve_familiar(species: String) -> void:
 	var fams: Array = state.get("familiars", [])
