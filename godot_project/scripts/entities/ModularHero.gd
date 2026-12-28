@@ -67,7 +67,8 @@ func _build_articulated_rig() -> void:
 
 	_acc_sp = Sprite2D.new()
 	_acc_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_acc_sp.position = Vector2(-2, -20)
+	_acc_sp.position = Vector2(-1, -18)
+	_acc_sp.centered = true
 	_back_waist_pivot.add_child(_acc_sp)
 
 	# 2. Articulated 8-frame x 3-row HD Armored Body (row 0=idle, row 1=walk, row 2=attack)
@@ -86,13 +87,15 @@ func _build_articulated_rig() -> void:
 	# Head Anchor — Exact Equipped HD Helmet (+2, -39 relative to waist)
 	_helm_sp = Sprite2D.new()
 	_helm_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_helm_sp.position = Vector2(2, -39)
+	_helm_sp.position = Vector2(1, -26)
+	_helm_sp.centered = true
 	_waist_pivot.add_child(_helm_sp)
 
 	# Left Hand Anchor — Exact Equipped HD Offhand Shield / Dagger / Grimoire
 	_offhand_sp = Sprite2D.new()
 	_offhand_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_offhand_sp.position = Vector2(-19, -7)
+	_offhand_sp.position = Vector2(-17, -8)
+	_offhand_sp.centered = true
 	_waist_pivot.add_child(_offhand_sp)
 
 	# Right Hand Grip Pivot — Exact Equipped HD Main Weapon with full swing arc
@@ -102,7 +105,8 @@ func _build_articulated_rig() -> void:
 
 	_weapon_sp = Sprite2D.new()
 	_weapon_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_weapon_sp.position = Vector2(0, -16)
+	_weapon_sp.position = Vector2(0, -13)
+	_weapon_sp.centered = true
 	_weapon_pivot.add_child(_weapon_sp)
 
 func set_paperdoll_mode(enabled: bool) -> void:
@@ -110,9 +114,9 @@ func set_paperdoll_mode(enabled: bool) -> void:
 	_apply_equipment_layer_visibility()
 
 func _apply_equipment_layer_visibility() -> void:
-	# HD preview keeps the base armor visible; layered mode overlays every equipped piece.
+	# Never hide equipped visual layers when switching preview modes.
 	for layer in [_helm_sp, _offhand_sp, _weapon_sp, _acc_sp]:
-		layer.visible = not use_full_paperdoll and layer.texture != null
+		layer.visible = layer.texture != null
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
@@ -154,7 +158,7 @@ func refresh_equipment() -> void:
 	if typeof(helm) == TYPE_DICTIONARY and helm.has("spriteId"):
 		var p := "res://assets/sprites/equipment_hd/%s.png" % str(helm["spriteId"])
 		_helm_sp.texture = load(p) if ResourceLoader.exists(p) else null
-		_helm_sp.scale = Vector2(0.76, 0.76)
+		_helm_sp.scale = Vector2(0.92, 0.92)
 		_helm_sp.visible = _helm_sp.texture != null
 	else:
 		_helm_sp.visible = false
@@ -166,6 +170,7 @@ func refresh_equipment() -> void:
 		_weapon_sp.texture = load(p) if ResourceLoader.exists(p) else null
 		var sc := 1.15 if int(wpn.get("tier", 1)) >= 4 else 1.0
 		_weapon_sp.scale = Vector2(sc, sc)
+		_weapon_sp.offset = Vector2.ZERO
 		_weapon_sp.visible = _weapon_sp.texture != null
 	else:
 		_weapon_sp.visible = false
@@ -175,7 +180,7 @@ func refresh_equipment() -> void:
 	if typeof(off) == TYPE_DICTIONARY and off.has("spriteId"):
 		var p := "res://assets/sprites/equipment_hd/%s.png" % str(off["spriteId"])
 		_offhand_sp.texture = load(p) if ResourceLoader.exists(p) else null
-		_offhand_sp.scale = Vector2(0.76, 0.76)
+		_offhand_sp.scale = Vector2(0.88, 0.88)
 		_offhand_sp.visible = _offhand_sp.texture != null
 	else:
 		_offhand_sp.visible = false
@@ -186,7 +191,7 @@ func refresh_equipment() -> void:
 		var sid := str(acc["spriteId"])
 		var p := "res://assets/sprites/equipment_hd/%s.png" % sid
 		_acc_sp.texture = load(p) if ResourceLoader.exists(p) else null
-		_acc_sp.scale = Vector2(1.18, 1.12) if sid == "acc_draconic_wings" else Vector2(0.95, 0.95)
+		_acc_sp.scale = Vector2(1.18, 1.12) if sid == "acc_draconic_wings" else Vector2(1.0, 1.0)
 		_acc_sp.visible = _acc_sp.texture != null
 	else:
 		_acc_sp.visible = false
