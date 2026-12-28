@@ -244,11 +244,24 @@ func _register_tab(tid: String, node: Control) -> void:
 	scroll.add_theme_constant_override("scroll_deadzone", 8)
 	node.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(node)
 	scroll.visible = false
 	_tab_container.add_child(scroll)
 	_tabs[tid] = scroll
+	call_deferred("_fit_tab_content", scroll, node)
+
+func _fit_tab_content(scroll: ScrollContainer, panel: Control) -> void:
+	if not is_instance_valid(scroll) or not is_instance_valid(panel) or panel.get_child_count() == 0:
+		return
+	var content_root := panel.get_child(0) as Control
+	if content_root == null:
+		return
+	# The panel's own minimum is the sum of its internal VBox sections. Passing
+	# it to ScrollContainer makes the lower controls reachable without guessing
+	# a fixed height for every screen or every tab.
+	var content_min := content_root.get_combined_minimum_size()
+	panel.custom_minimum_size = Vector2(0.0, maxf(content_min.y, scroll.size.y))
 
 func _show_tcg_locked() -> void:
 	AudioManager.play_sfx("ui_click")
