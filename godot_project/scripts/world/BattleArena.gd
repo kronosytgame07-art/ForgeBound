@@ -17,6 +17,13 @@ var _ember_particles: CPUParticles2D
 
 var _hero: ModularHero
 var _familiar_sprite: Sprite2D
+var _familiar_sprites: Array[Sprite2D] = []
+var _familiar_species: Array[String] = []
+var _familiar_frames: Array[int] = [0, 0, 0]
+var _familiar_frame_timers: Array[float] = [0.0, 0.0, 0.0]
+var _familiar_attack_cds: Array[float] = [1.0, 1.55, 2.1]
+var _familiar_attack_flares: Array[float] = [0.0, 0.0, 0.0]
+var _familiar_home_positions: Array[Vector2] = [Vector2(24, GROUND_Y - 52), Vector2(53, GROUND_Y - 70), Vector2(78, GROUND_Y - 48)]
 var _enemy_sprite: Sprite2D
 var _slash_vfx: Sprite2D
 
@@ -128,13 +135,20 @@ func _build_environment() -> void:
 	add_child(_ember_particles)
 
 func _build_entities() -> void:
-	_familiar_sprite = Sprite2D.new()
-	_familiar_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_familiar_sprite.hframes = 8
-	_familiar_sprite.vframes = 2
-	_familiar_sprite.position = Vector2(44, GROUND_Y - 58)
-	_familiar_sprite.scale = Vector2(0.95, 0.95)
-	add_child(_familiar_sprite)
+	# Three visible combat companions, arranged beside the hero.
+	for i in range(3):
+		var fam_sprite := Sprite2D.new()
+		fam_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		fam_sprite.hframes = 8
+		fam_sprite.vframes = 2
+		fam_sprite.position = _familiar_home_positions[i]
+		var fam_scale := 0.62 if i == 1 else 0.58
+		fam_sprite.scale = Vector2(fam_scale, fam_scale)
+		fam_sprite.z_index = 2 + i
+		fam_sprite.visible = false
+		add_child(fam_sprite)
+		_familiar_sprites.append(fam_sprite)
+	_familiar_sprite = _familiar_sprites[0]
 
 	_hero = ModularHero.new()
 	_hero.position = Vector2(96, GROUND_Y)
@@ -188,17 +202,28 @@ func _sync_hero_max_hp() -> void:
 	_hero_hp_bar.value = _hero_hp
 
 func _refresh_familiar() -> void:
-	var fam := GameState.get_active_familiar()
-	if fam.is_empty():
-		_familiar_sprite.visible = false
-		return
-	_fam_species = str(fam["species"])
-	var p := GameData.get_familiar_sheet_path(_fam_species, int(fam.get("evolution", 1)))
-	if ResourceLoader.exists(p):
-		_familiar_sprite.texture = load(p)
-		_familiar_sprite.hframes = 8
-		_familiar_sprite.vframes = 2
-		_familiar_sprite.visible = true
+	var equipped: Array = GameState.get_equipped_familiars()
+	_familiar_species.clear()
+	for i in range(3):
+		var sprite: Sprite2D = _familiar_sprites[i]
+		if i >= equipped.size():
+			sprite.visible = false
+			_familiar_species.append("")
+			continue
+		var fam: Dictionary = equipped[i]
+		var species := str(fam.get("species", "ember_dragon"))
+		_familiar_species.append(species)
+		var p := GameData.get_familiar_sheet_path(species, int(fam.get("evolution", 1)))
+		if ResourceLoader.exists(p):
+			sprite.texture = load(p)
+			sprite.hframes = 8
+			sprite.vframes = 2
+			sprite.frame_coords = Vector2i.ZERO
+			sprite.position = _familiar_home_positions[i]
+			sprite.visible = true
+		else:
+			sprite.visible = false
+	_fam_species = _familiar_species[0] if not _familiar_species.is_empty() else "ember_dragon"
 
 func _start_march_to_next_enemy() -> void:
 	_in_combat = false
@@ -287,21 +312,26 @@ func _process(delta: float) -> void:
 
 	if _fam_atk_flare > 0.0:
 		_fam_atk_flare = maxf(0.0, _fam_atk_flare - delta)
+	for i in range(3):
+		var fam_sprite: Sprite2D = _familiar_sprites[i]
+		if not fam_sprite.visible:
+			continue
+		_familiar_attack_flares[i] = maxf(0.0, _familiar_attack_flares[i] - delta)
+		_familiar_frame_timers[i] += delta
+		var species := _familiar_species[i] if i < _familiar_species.size() else ""
+		var fam_rate := 0.088 if species in ["ember_dragon", "spectral_raven"] else 0.095
+		if _familiar_frame_timers[i] >= fam_rate:
+			_familiar_frame_timers[i] = 0.0
+			_familiar_frames[i] = (_familiar_frames[i] + 1) % 8
+			var fam_row := 1 if _familiar_attack_flares[i] > 0.0 else 0
+			fam_sprite.frame_coords = Vector2i(_familiar_frames[i], fam_row)
+		if species in ["ash_wolf", "obsidian_golem"]:
+			if not (species == "ash_wolf" and fam_sprite.position.x > _familiar_home_positions[i].x + 4.0):
+				fam_sprite.position.y = GROUND_Y - 24.0 - float(i % 2) * 2.0
+		else:
+			fam_sprite.position.y = _familiar_home_positions[i].y + sin(Time.get_ticks_msec() * 0.0052 + float(i)) * 4.0
 	if _enemy_lunge > 0.0:
 		_enemy_lunge = maxf(0.0, _enemy_lunge - delta * 2.8)
-
-	# Familiar 8-frame wingbeat / gallop animation
-	var fam_rate := 0.088 if _fam_species in ["ember_dragon", "spectral_raven"] else 0.095
-	_fam_frame_timer += delta
-	if _fam_frame_timer >= fam_rate:
-		_fam_frame_timer = 0.0
-		_fam_frame = (_fam_frame + 1) % 8
-		var fam_row := 1 if _fam_atk_flare > 0.0 else 0
-		_familiar_sprite.frame_coords = Vector2i(_fam_frame, fam_row)
-	if _fam_species in ["ash_wolf", "obsidian_golem"]:
-		_familiar_sprite.position.y = GROUND_Y - 22.0
-	else:
-		_familiar_sprite.position.y = GROUND_Y - 62.0 + sin(Time.get_ticks_msec() * 0.0052) * 5.0
 
 	# Enemy 8-frame x 4-row animation (0=walk/wing-flap, 1=combat idle, 2=attack, 3=hurt)
 	var is_boss := bool(_enemy_data.get("is_boss", false))
@@ -353,11 +383,13 @@ func _process(delta: float) -> void:
 		_hero_atk_cd = 0.92
 		_hero.play_anim("attack", 11.0, true)
 
-	if _familiar_sprite.visible:
-		_fam_atk_cd -= delta
-		if _fam_atk_cd <= 0.0:
-			_fam_atk_cd = 1.80
-			_familiar_attack()
+	for i in range(3):
+		if not _familiar_sprites[i].visible:
+			continue
+		_familiar_attack_cds[i] -= delta
+		if _familiar_attack_cds[i] <= 0.0:
+			_familiar_attack_cds[i] = 1.75 + float(i) * 0.18
+			_familiar_attack(i)
 
 	_enemy_atk_cd -= delta
 	if _enemy_atk_cd <= 0.0:
@@ -377,20 +409,26 @@ func _scroll_parallax(delta: float) -> void:
 		if sp.position.x <= -grd_w:
 			sp.position.x += grd_w * 2.0
 
-func _familiar_attack() -> void:
-	if not _in_combat or _enemy_hp <= 0.0:
+func _familiar_attack(index: int) -> void:
+	if not _in_combat or _enemy_hp <= 0.0 or index < 0 or index >= _familiar_sprites.size():
 		return
+	var fam_sprite: Sprite2D = _familiar_sprites[index]
+	if not fam_sprite.visible:
+		return
+	_familiar_attack_flares[index] = 0.55
 	_fam_atk_flare = 0.55
+	var species := _familiar_species[index]
 	var stats := GameState.get_derived_stats()
 	var dmg_i := maxi(4, int(round(float(stats["atk"]) * 0.45)))
-	if _fam_species == "ash_wolf":
+	if species == "ash_wolf":
+		var home_x := _familiar_home_positions[index].x
 		var tw := create_tween()
-		tw.tween_property(_familiar_sprite, "position:x", _enemy_base_x - 36.0, 0.22)
+		tw.tween_property(fam_sprite, "position:x", _enemy_base_x - 36.0 - float(index) * 8.0, 0.22)
 		tw.tween_callback(func(): _apply_enemy_damage(dmg_i, false))
-		tw.tween_property(_familiar_sprite, "position:x", 44.0, 0.24)
+		tw.tween_property(fam_sprite, "position:x", home_x, 0.24)
 	else:
-		var col := GameData.PALETTE["ember"] if _fam_species == "ember_dragon" else Color("#B98FF0")
-		_spawn_ranged_bolt(_familiar_sprite.position + Vector2(12, 0), _enemy_sprite.position, col, func(): _apply_enemy_damage(dmg_i, false))
+		var col := GameData.PALETTE["ember"] if species == "ember_dragon" else (Color("#B98FF0") if species in ["spectral_raven", "abyssal_owl"] else Color("#A9B6C5"))
+		_spawn_ranged_bolt(fam_sprite.position + Vector2(12, 0), _enemy_sprite.position, col, func(): _apply_enemy_damage(dmg_i, false))
 
 func _combat_vfx_texture(column: int, row: int) -> AtlasTexture:
 	var atlas := load(COMBAT_VFX_ATLAS) as Texture2D
