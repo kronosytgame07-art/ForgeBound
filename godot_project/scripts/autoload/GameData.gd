@@ -460,6 +460,22 @@ const TECH_TREE := [
 func get_item_icon_path(sprite_id: String) -> String:
 	return "res://assets/sprites/icons/items/%s.png" % sprite_id
 
+# Resolve equipment through the official item-icon directory. Old cloud saves
+# with an unknown spriteId fall back to the catalog entry for their slot and tier.
+func get_item_icon_path_for_item(item: Dictionary) -> String:
+	var sprite_id := str(item.get("spriteId", ""))
+	var direct_path := get_item_icon_path(sprite_id)
+	if not sprite_id.is_empty() and ResourceLoader.exists(direct_path):
+		return direct_path
+	var slot := str(item.get("slot", ""))
+	var catalog: Array = SLOT_CATALOG.get(slot, [])
+	if catalog.is_empty():
+		return get_item_icon_path("weapon_iron_blade")
+	var tier := clampi(int(item.get("tier", 1)), 1, catalog.size())
+	var fallback_id := str(catalog[tier - 1].get("spriteId", catalog[0].get("spriteId", "weapon_iron_blade")))
+	var fallback_path := get_item_icon_path(fallback_id)
+	return fallback_path if ResourceLoader.exists(fallback_path) else get_item_icon_path(str(catalog[0].get("spriteId", "weapon_iron_blade")))
+
 func get_familiar_sheet_path(species: String, evo: int) -> String:
 	var clamped_evo := clampi(evo, 1, 3)
 	return "res://assets/sprites/familiars/fam_%s_e%d.png" % [species, clamped_evo]
