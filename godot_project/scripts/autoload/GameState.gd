@@ -311,10 +311,10 @@ func get_active_familiar() -> Dictionary:
 	return eq[0] if not eq.is_empty() else {}
 
 func get_visual_hero_tier() -> int:
-	# Compute hero armor visual tier (1..5) from highest equipped tier across weapon, chestplate, helmet
+	# The body silhouette follows armor progression, never weapon/accessory rarity.
 	var best := 1
 	var eq: Dictionary = state.get("equipped", {})
-	for slot in ["chestplate", "helmet", "main_weapon", "accessory"]:
+	for slot in ["helmet", "pauldrons", "chestplate", "gloves", "belt", "greaves", "boots"]:
 		var it = eq.get(slot, null)
 		if typeof(it) == TYPE_DICTIONARY:
 			best = maxi(best, int(it.get("tier", 1)))
