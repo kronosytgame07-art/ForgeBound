@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/server.js';
+import { computeDerivedStats } from '../src/game_logic.js';
 
 const tmpDb = path.join(os.tmpdir(), `forgebound-test-${Date.now()}.sqlite`);
 const { server, db } = createApp(tmpDb);
@@ -28,6 +29,24 @@ try {
   const h = await api('GET', '/api/health');
   assert.equal(h.status, 200);
   assert.equal(h.json.ok, true);
+
+  // Familiar bonuses must stack up to the same level-gated slots as the Godot client.
+  const familiar = (bonusAtkPct, bonusCrit) => ({
+    unlocked: true, equipped: true, level: 1, evolution: 1, bonusAtkPct, bonusCrit,
+  });
+  const twoSlotStats = computeDerivedStats({
+    level: 8,
+    familiars: [familiar(0.08, 0.02), familiar(0.05, 0.06), familiar(0.12, 0.03)],
+  });
+  assert.equal(twoSlotStats.atk, Math.round(62 * 1.13), 'Level 8 should apply exactly two familiar attack bonuses');
+  assert.equal(twoSlotStats.crit, 0.14, 'Level 8 should apply exactly two familiar critical bonuses');
+
+  const threeSlotStats = computeDerivedStats({
+    level: 24,
+    familiars: [familiar(0.08, 0.02), familiar(0.05, 0.06), familiar(0.12, 0.03)],
+  });
+  assert.equal(threeSlotStats.atk, Math.round(142 * 1.25), 'Level 24 should apply all three familiar attack bonuses');
+  assert.equal(threeSlotStats.crit, 0.17, 'Level 24 should apply all three familiar critical bonuses');
 
   // 2. Register & login
   const reg = await api('POST', '/api/auth/register', {
