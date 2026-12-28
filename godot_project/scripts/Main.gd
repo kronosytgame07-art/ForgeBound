@@ -141,39 +141,68 @@ func _build_game_shell() -> void:
 	_register_tab("pvp", PvpPanel.new())
 	_register_tab("codex", CodexErasPanel.new())
 
-	# 4. BOTTOM CARVED NAVIGATION BAR (54px)
-	var nav_p := PixelTheme.make_panel("res://assets/ui/panel_copper_frame.png", 4)
-	nav_p.custom_minimum_size = Vector2(360, 54)
+	# 4. Bottom navigation — compact engraved tabs with dedicated icon and label layers.
+	var nav_p := PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 4)
+	nav_p.custom_minimum_size = Vector2(360, 58)
 	main_v.add_child(nav_p)
 
 	var nav_h := HBoxContainer.new()
-	nav_h.add_theme_constant_override("separation", 2)
+	nav_h.add_theme_constant_override("separation", 3)
 	nav_p.add_child(nav_h)
 
 	var nav_specs := [
-		["forge", "Forge", "res://assets/ui/icons/tab_forge.png"],
-		["hero", "Héros", "res://assets/ui/icons/tab_hero.png"],
-		["familiars", "Famil.", "res://assets/ui/icons/tab_familiars.png"],
-		["tech", "Tech", "res://assets/ui/icons/tab_tech.png"],
-		["clans", "Clans", "res://assets/ui/icons/tab_clans.png"],
-		["pvp", "PvP", "res://assets/ui/icons/tab_pvp.png"],
-		["codex", "Ères", "res://assets/ui/icons/tab_codex.png"],
+		["forge", "FORGE", "res://assets/ui/icons/tab_forge.png"],
+		["hero", "HÉROS", "res://assets/ui/icons/tab_hero.png"],
+		["familiars", "FAMIL.", "res://assets/ui/icons/tab_familiars.png"],
+		["tech", "TECH", "res://assets/ui/icons/tab_tech.png"],
+		["clans", "CLANS", "res://assets/ui/icons/tab_clans.png"],
+		["pvp", "PVP", "res://assets/ui/icons/tab_pvp.png"],
+		["codex", "ÈRES", "res://assets/ui/icons/tab_codex.png"],
 	]
 	for spec in nav_specs:
 		var tid: String = spec[0]
 		var btn := Button.new()
+		btn.flat = true
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(46, 44)
-		btn.text = spec[1]
-		btn.icon = load(spec[2])
-		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		btn.expand_icon = false
-		PixelTheme.style_button(btn, "dark")
-		btn.add_theme_font_size_override("font_size", 8)
+		btn.custom_minimum_size = Vector2(44, 48)
+		btn.add_theme_stylebox_override("normal", _nav_style(false, false))
+		btn.add_theme_stylebox_override("hover", _nav_style(false, true))
+		btn.add_theme_stylebox_override("pressed", _nav_style(true, false))
+		btn.add_theme_stylebox_override("focus", _nav_style(false, true))
+		var content := VBoxContainer.new()
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", 1)
+		content.set_anchors_preset(Control.PRESET_FULL_RECT)
+		btn.add_child(content)
+		var icon := TextureRect.new()
+		icon.texture = load(str(spec[2]))
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		content.add_child(icon)
+		var caption := PixelTheme.make_label(str(spec[1]), 7, GameData.PALETTE["ash"])
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.add_child(caption)
 		btn.pressed.connect(func(): _switch_tab(tid))
 		nav_h.add_child(btn)
 		_nav_buttons[tid] = btn
+
+func _nav_style(active: bool, hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#302A2A") if active else (Color("#29262D") if hovered else Color("#1A191F"))
+	style.border_color = Color("#C5A35C") if active else Color("#49434A")
+	style.set_border_width_all(1)
+	style.border_width_top = 2 if active else 1
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 1
+	style.content_margin_right = 1
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	return style
 
 func _make_currency_pill(parent: HBoxContainer, icon_path: String, initial: String, col: Color) -> Label:
 	var h := HBoxContainer.new()
@@ -200,8 +229,10 @@ func _switch_tab(tid: String) -> void:
 	AudioManager.play_sfx("ui_click")
 	for k in _tabs.keys():
 		_tabs[k].visible = (k == tid)
-		PixelTheme.style_button(_nav_buttons[k], "gold" if k == tid else "dark")
-		_nav_buttons[k].add_theme_font_size_override("font_size", 8)
+		_nav_buttons[k].add_theme_stylebox_override("normal", _nav_style(k == tid, false))
+		_nav_buttons[k].add_theme_stylebox_override("hover", _nav_style(k == tid, true))
+		_nav_buttons[k].add_theme_stylebox_override("pressed", _nav_style(true, false))
+		_nav_buttons[k].add_theme_stylebox_override("focus", _nav_style(k == tid, true))
 	if tid == "forge":
 		AudioManager.play_bgm("forge")
 	elif tid == "clans":
