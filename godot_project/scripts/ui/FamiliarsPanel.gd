@@ -7,6 +7,7 @@ var _ped_progress: Array[float] = [1.0, 0.0, 0.0]
 var _selected_species: String = "ember_dragon"
 var _roster_row: HBoxContainer
 var _insp_title: Label
+var _preview: TextureRect
 var _insp_desc: Label
 var _equip_btn: Button
 var _feed_btn: Button
@@ -85,11 +86,24 @@ func _build_ui() -> void:
 	var iv := VBoxContainer.new()
 	iv.add_theme_constant_override("separation", 4)
 	insp.add_child(iv)
+	var showcase := HBoxContainer.new()
+	showcase.add_theme_constant_override("separation", 8)
+	iv.add_child(showcase)
+	_preview = TextureRect.new()
+	_preview.custom_minimum_size = Vector2(88, 88)
+	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	showcase.add_child(_preview)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 3)
+	showcase.add_child(details)
 	_insp_title = PixelTheme.make_label("", 11, GameData.PALETTE["gold"])
-	iv.add_child(_insp_title)
+	details.add_child(_insp_title)
 	_insp_desc = PixelTheme.make_label("", 9, GameData.PALETTE["ash"])
 	_insp_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	iv.add_child(_insp_desc)
+	details.add_child(_insp_desc)
 
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 6)
@@ -168,8 +182,17 @@ func _refresh() -> void:
 			selected_fam = f
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 36)
-		btn.text = "★".repeat(int(f.get("evolution", 1))) if bool(f.get("unlocked", false)) else "???"
+		btn.custom_minimum_size = Vector2(0, 48)
+		var fam_tex_path := GameData.get_familiar_sheet_path(sp, int(f.get("evolution", 1)))
+		if ResourceLoader.exists(fam_tex_path):
+			var fam_tex := load(fam_tex_path) as Texture2D
+			var fam_atlas := AtlasTexture.new()
+			fam_atlas.atlas = fam_tex
+			fam_atlas.region = Rect2(0, 0, fam_tex.get_width() / 8.0, fam_tex.get_height() / 2.0)
+			btn.icon = fam_atlas
+			btn.expand_icon = true
+		btn.text = "É%d" % int(f.get("evolution", 1)) if bool(f.get("unlocked", false)) else "???"
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		PixelTheme.style_button(btn, "gold" if sp == _selected_species else ("copper" if bool(f.get("equipped", false)) else "dark"))
 		btn.pressed.connect(func():
 			_selected_species = sp
@@ -183,8 +206,17 @@ func _refresh() -> void:
 		var evo := int(selected_fam.get("evolution", 1))
 		var lvl := int(selected_fam.get("level", 1))
 		var meta: Dictionary = GameData.FAMILIAR_META.get(_selected_species, {})
-		_insp_title.text = "%s %s (Niv.%d)" % [selected_fam["name"], "★".repeat(evo) if unlocked else "(Non éclos)", lvl]
+		_insp_title.text = "%s  •  Évolution %d  •  Niv.%d" % [selected_fam["name"], evo, lvl] if unlocked else "%s  •  Non éclos" % selected_fam["name"]
 		_insp_desc.text = str(meta.get("desc", ""))
+		var preview_path := GameData.get_familiar_sheet_path(_selected_species, evo)
+		if ResourceLoader.exists(preview_path):
+			var preview_source := load(preview_path) as Texture2D
+			var preview_atlas := AtlasTexture.new()
+			preview_atlas.atlas = preview_source
+			preview_atlas.region = Rect2(0, 0, preview_source.get_width() / 8.0, preview_source.get_height() / 2.0)
+			_preview.texture = preview_atlas
+		else:
+			_preview.texture = null
 		_equip_btn.disabled = (not unlocked) or bool(selected_fam.get("equipped", false))
 		_equip_btn.text = "Déjà Équipé" if bool(selected_fam.get("equipped", false)) else ("Équiper" if unlocked else "À faire éclore")
 		_feed_btn.visible = unlocked
