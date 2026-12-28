@@ -120,7 +120,7 @@ export function computeDerivedStats(state) {
     const mult = lvlScale * evoScale;
     hp += Math.round((item.stats.hp || 0) * mult);
     atk += Math.round((item.stats.atk || 0) * mult);
-    def += Math.round((item.stats.def || 0) * mult);
+    def += (item.stats.def || 0) * mult;
     crit += Number(item.stats.crit || 0);
   }
 
