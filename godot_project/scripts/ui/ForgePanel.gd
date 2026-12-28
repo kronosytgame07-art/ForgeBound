@@ -24,6 +24,7 @@ var _salvage_btn: Button
 
 var _last_forged_item: Dictionary = {}
 var _auto_forge: bool = false
+var _forge_in_progress: bool = false
 var _auto_min_rarity: String = "rare"
 var _auto_stop_better: bool = true
 var _filter_btn: Button
@@ -182,6 +183,9 @@ func _build_ui() -> void:
 	_reveal_icon = TextureRect.new()
 	_reveal_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_reveal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_reveal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_reveal_icon.custom_minimum_size = Vector2(44, 44)
+	_reveal_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_reveal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_reveal_slot_bg.add_child(_reveal_icon)
 
@@ -236,10 +240,10 @@ func _build_ui() -> void:
 	PixelTheme.style_button(_auto_btn, "dark")
 	_auto_btn.pressed.connect(func():
 		_auto_forge = not _auto_forge
-		_auto_btn.text = "Auto: ON" if _auto_forge else "Auto: OFF"
+		_auto_btn.text = "AUTO: STOP" if _auto_forge else "AUTO: OFF"
 		AudioManager.play_sfx("ui_click")
-		if _auto_forge:
-			_auto_timer = 0.0
+		_auto_timer = 0.0
+		if _auto_forge and not _forge_in_progress:
 			_trigger_forge()
 	)
 	btn_h.add_child(_auto_btn)
@@ -283,16 +287,18 @@ func _process(delta: float) -> void:
 			else:
 				_beam_sp.frame = _beam_f
 
-	if _auto_forge and visible:
+	if _auto_forge and visible and not _forge_in_progress:
 		_auto_timer += delta
-		if _auto_timer >= 0.45:
+		if _auto_timer >= 1.35:
 			_auto_timer = 0.0
 			_trigger_forge()
 
 func _trigger_forge() -> void:
-	if not _last_forged_item.is_empty():
-		GameState.salvage_item(str(_last_forged_item.get("id", "")))
-		_last_forged_item = {}
+	if _forge_in_progress:
+		return
+	_forge_in_progress = true
+	_forge_btn.disabled = true
+	_auto_btn.disabled = true
 	_anvil_striking = true
 	_anvil_f = 0
 	_spark_particles.restart()
@@ -301,12 +307,22 @@ func _trigger_forge() -> void:
 	if CloudClient.is_connected and CloudClient.token != "":
 		CloudClient.forge_craft_server()
 	else:
-		GameState.forge_local_item()
+		var crafted: Dictionary = GameState.forge_local_item()
+		if crafted.is_empty():
+			_forge_in_progress = false
+			_forge_btn.disabled = false
+			_auto_btn.disabled = false
 
 func _on_server_forge_completed(success: bool, data: Dictionary) -> void:
 	if not success or not data.has("item"):
+		_forge_in_progress = false
+		_forge_btn.disabled = false
+		_auto_btn.disabled = false
 		if not success:
-			GameState.forge_local_item()
+			var crafted: Dictionary = GameState.forge_local_item()
+			if crafted.is_empty() and _auto_forge:
+				_auto_forge = false
+				_auto_btn.text = "AUTO: OFF"
 		return
 	var item: Dictionary = data["item"]
 	GameState.state["forgeLevel"] = int(data.get("forgeLevel", GameState.state.get("forgeLevel", 1)))
@@ -334,10 +350,36 @@ func _item_power(it) -> int:
 	return int(round((float(st.get("atk", 0)) * 4.2 + float(st.get("def", 0)) * 3.1 + float(st.get("hp", 0)) * 0.45) * mult + float(st.get("crit", 0.0)) * 420.0))
 
 func _on_item_forged(item: Dictionary) -> void:
-	_last_forged_item = item
+	_forge_in_progress = false
+	_forge_btn.disabled = false
+	_auto_btn.disabled = false
 	var rarity := str(item.get("rarity", "common"))
 	var r_info: Dictionary = GameData.RARITY_INFO.get(rarity, GameData.RARITY_INFO["common"])
+	var meets_rarity := int(RARITY_ORDER.get(rarity, 1)) >= int(RARITY_ORDER.get(_auto_min_rarity, 1))
+
+	# Auto-forge sells every item below the selected rarity, even if its raw stats
+	# happen to be higher. It continues at a controlled pace until the target drops.
+	if _auto_forge and not meets_rarity:
+		GameState.salvage_item(str(item.get("id", "")))
+		_last_forged_item = {}
+		_reveal_icon.texture = null
+		_reveal_title.text = "OBJET RECYCLÉ · %s" % str(r_info["label"]).to_upper()
+		_reveal_stats.text = "Recherche d'un objet %s ou supérieur…" % _auto_min_rarity.to_upper()
+		_reveal_affix.text = "AUTO-FORGE EN COURS"
+		_equip_btn.disabled = true
+		_salvage_btn.disabled = true
+		_auto_timer = 0.0
+		return
+
+	# A matching rarity pauses automation so the player can inspect and equip it.
+	if _auto_forge and meets_rarity:
+		_auto_forge = false
+		_auto_btn.text = "AUTO: PRÊT"
+		GameState.toast_message.emit("Objet %s obtenu : vérifiez la comparaison !" % str(r_info["label"]), r_info["color"])
+
+	_last_forged_item = item
 	_reveal_slot_bg.texture = load(str(r_info["slot_tex"]))
+	_reveal_icon.texture = null
 	var ic_path := GameData.get_item_icon_path(str(item.get("spriteId", "")))
 	if ResourceLoader.exists(ic_path):
 		_reveal_icon.texture = load(ic_path)
@@ -345,37 +387,34 @@ func _on_item_forged(item: Dictionary) -> void:
 	var slot_key := str(item.get("slot", ""))
 	var slot_lbl: String = GameData.SLOT_LABELS.get(slot_key, "")
 	var eq: Dictionary = GameState.state.get("equipped", {})
-	var diff_pwr := _item_power(item) - _item_power(eq.get(slot_key, null))
-	var meets_rarity := int(RARITY_ORDER.get(rarity, 1)) >= int(RARITY_ORDER.get(_auto_min_rarity, 1))
-	var should_keep := meets_rarity or (_auto_stop_better and diff_pwr > 0)
+	var previous = eq.get(slot_key, null)
+	var old_power := _item_power(previous)
+	var new_power := _item_power(item)
+	var diff_pwr := new_power - old_power
+	var st: Dictionary = item.get("stats", {})
+	var old_stats: Dictionary = previous.get("stats", {}) if typeof(previous) == TYPE_DICTIONARY else {}
+	var atk_delta := int(st.get("atk", 0)) - int(old_stats.get("atk", 0))
+	var hp_delta := int(st.get("hp", 0)) - int(old_stats.get("hp", 0))
+	var def_delta := int(st.get("def", 0)) - int(old_stats.get("def", 0))
+	var crit_delta := (float(st.get("crit", 0.0)) - float(old_stats.get("crit", 0.0))) * 100.0
 
 	_reveal_title.text = "[%s] %s" % [str(r_info["label"]), str(item.get("name", ""))]
 	_reveal_title.add_theme_color_override("font_color", r_info["color"])
-	var st: Dictionary = item.get("stats", {})
-	_reveal_stats.text = "%s • ATQ +%d  PV +%d  DEF +%d  CRIT +%.1f%%" % [
-		slot_lbl,
-		int(st.get("atk", 0)),
-		int(st.get("hp", 0)),
-		int(st.get("def", 0)),
-		float(st.get("crit", 0.0)) * 100.0,
+	_reveal_stats.text = "%s · ATQ %+d  PV %+d  DEF %+d  CRIT %+.1f%%" % [
+		slot_lbl, atk_delta, hp_delta, def_delta, crit_delta
 	]
+	if typeof(previous) == TYPE_DICTIONARY:
+		_reveal_affix.text = "ACTUEL %s · %d PUISS  →  NOUVEAU %d (%+d)" % [
+			str(previous.get("name", "Équipé")), old_power, new_power, diff_pwr
+		]
+	else:
+		_reveal_affix.text = "EMPLACEMENT LIBRE · NOUVEAU %d PUISS" % new_power
+	var affix := str(item.get("affix", ""))
+	if not affix.is_empty():
+		_reveal_affix.text += " · " + affix
 
-	if not should_keep:
-		GameState.salvage_item(str(item.get("id", "")))
-		_last_forged_item = {}
-		_reveal_affix.text = "VENDU AUTO (< %s)" % _auto_min_rarity.to_upper()
-		_equip_btn.disabled = true
-		_salvage_btn.disabled = true
-		return
-
-	_reveal_affix.text = str(item.get("affix", ""))
 	_equip_btn.disabled = false
 	_salvage_btn.disabled = false
-	if _auto_forge:
-		_auto_forge = false
-		_auto_btn.text = "Auto: STOP"
-		GameState.toast_message.emit("Auto-Forge arrêté : %s !" % str(item.get("name", "")), r_info["color"])
-
 	if rarity in ["legendary", "mythic"]:
 		_beam_active = true
 		_beam_f = 0
@@ -408,6 +447,8 @@ func _refresh_ui() -> void:
 	_forge_lvl_lbl.text = "La Forge Monumentale • Niv. %d" % flvl
 	_forge_xp_bar.max_value = flvl * 100
 	_forge_xp_bar.value = fxp
+	_forge_btn.disabled = _forge_in_progress
+	_auto_btn.disabled = _forge_in_progress
 	if charges > 0:
 		_forge_btn.text = "FORGER (%d Charges d'Enclume)" % charges
 	else:
