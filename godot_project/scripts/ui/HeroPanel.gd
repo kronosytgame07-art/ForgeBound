@@ -39,21 +39,7 @@ func _build_ui() -> void:
 
 	var header := HBoxContainer.new()
 	top_v.add_child(header)
-	header.add_child(PixelTheme.make_label("HÉRITIER DE LA FORGE (10 Emplacements)", 11, GameData.PALETTE["gold"]))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(sp)
-	_mode_btn = Button.new()
-	_mode_btn.text = "10 Calques"
-	_mode_btn.custom_minimum_size = Vector2(74, 22)
-	PixelTheme.style_button(_mode_btn, "dark")
-	_mode_btn.pressed.connect(func():
-		var next_mode := not _preview_hero.use_full_paperdoll
-		_preview_hero.set_paperdoll_mode(next_mode)
-		_mode_btn.text = "Vue HD" if next_mode else "10 Calques"
-		AudioManager.play_sfx("ui_click")
-	)
-	header.add_child(_mode_btn)
+	header.add_child(PixelTheme.make_label("HÉRITIER DE LA FORGE · ÉQUIPEMENT", 10, GameData.PALETTE["gold"]))
 
 	# Left 5 slots | Center Hero Preview | Right 5 slots
 	var equip_h := HBoxContainer.new()
