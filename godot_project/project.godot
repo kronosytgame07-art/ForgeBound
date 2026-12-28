@@ -9,7 +9,7 @@ config/name="FORGEBOUND — L'Ère des Cendres"
 config/description="RPG Idle 2D Pixel Art Dark Fantasy : forgez l'équipement ultime des Dragons Anciens."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/icon="res://assets/ui/icons/tab_forge.png"
+config/icon="res://assets/ui/icons/forgebound_app_icon.svg"
 
 [autoload]
 
