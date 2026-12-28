@@ -1,6 +1,8 @@
 class_name TechPanel
 extends Control
 
+const SKILL_ATLAS := "res://assets/ui/skills/skill_icons_pixel_atlas.svg"
+
 const TREE_LAYOUT := [
 	{"id": "furnace_heat", "pos": Vector2(174, 158), "req": "", "icon": "res://assets/ui/skills/skill_furnace_heat.png", "col": Color("#E5C982")},
 	{"id": "ash_harvest", "pos": Vector2(62, 108), "req": "furnace_heat", "icon": "res://assets/ui/skills/skill_ash_harvest.png", "col": Color("#E08E5C")},
@@ -47,13 +49,19 @@ func _build_ui() -> void:
 	_canvas.draw.connect(_draw_branches)
 	tree_panel.add_child(_canvas)
 
-	for spec in TREE_LAYOUT:
+	var skill_atlas := load(SKILL_ATLAS) as Texture2D
+	for index in range(TREE_LAYOUT.size()):
+		var spec: Dictionary = TREE_LAYOUT[index]
 		var tid: String = spec["id"]
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(36, 36)
-		btn.size = Vector2(36, 36)
-		btn.position = spec["pos"] - Vector2(18, 18)
-		btn.icon = load(spec["icon"])
+		btn.custom_minimum_size = Vector2(42, 42)
+		btn.size = Vector2(42, 42)
+		btn.position = spec["pos"] - Vector2(21, 21)
+		var skill_icon := AtlasTexture.new()
+		skill_icon.atlas = skill_atlas
+		skill_icon.region = Rect2(Vector2((index % 4) * 48, int(index / 4) * 48), Vector2(48, 48))
+		btn.icon = skill_icon
+		btn.expand_icon = true
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		PixelTheme.style_button(btn, "dark")
 		btn.pressed.connect(func():
