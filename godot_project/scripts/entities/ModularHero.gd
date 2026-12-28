@@ -107,11 +107,13 @@ func _build_articulated_rig() -> void:
 	_offhand_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_offhand_sp.position = Vector2(-17, -8)
 	_offhand_sp.centered = true
+	_offhand_sp.z_index = 5
 	_waist_pivot.add_child(_offhand_sp)
 
 	# Right Hand Grip Pivot — Exact Equipped HD Main Weapon with full swing arc
 	_weapon_pivot = Node2D.new()
 	_weapon_pivot.position = Vector2(17, -6)
+	_weapon_pivot.z_index = 6
 	_waist_pivot.add_child(_weapon_pivot)
 
 	_weapon_sp = Sprite2D.new()
@@ -140,7 +142,7 @@ func _refresh_gear_layer(slot: String, equipped: Dictionary) -> void:
 		layer.texture = null
 		layer.visible = false
 		return
-	var sprite_path := "res://assets/sprites/equipment_hd/%s.png" % str(item["spriteId"])
+	var sprite_path := GameData.get_item_icon_path(str(item["spriteId"]))
 	layer.texture = load(sprite_path) if ResourceLoader.exists(sprite_path) else null
 	layer.visible = layer.texture != null
 
