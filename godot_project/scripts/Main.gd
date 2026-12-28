@@ -151,13 +151,13 @@ func _build_game_shell() -> void:
 	nav_p.add_child(nav_h)
 
 	var nav_specs := [
-		["forge", "FORGE", "res://assets/ui/icons/tab_forge.png"],
-		["hero", "HÉROS", "res://assets/ui/icons/tab_hero.png"],
-		["familiars", "FAMIL.", "res://assets/ui/icons/tab_familiars.png"],
-		["tech", "TECH", "res://assets/ui/icons/tab_tech.png"],
-		["clans", "CLANS", "res://assets/ui/icons/tab_clans.png"],
-		["pvp", "PVP", "res://assets/ui/icons/tab_pvp.png"],
-		["codex", "ÈRES", "res://assets/ui/icons/tab_codex.png"],
+		["forge", "FORGE", "res://assets/ui/icons/tab_forge.svg"],
+		["hero", "HÉROS", "res://assets/ui/icons/tab_hero.svg"],
+		["familiars", "FAMIL.", "res://assets/ui/icons/tab_familiars.svg"],
+		["tech", "TECH", "res://assets/ui/icons/tab_tech.svg"],
+		["clans", "CLANS", "res://assets/ui/icons/tab_clans.svg"],
+		["pvp", "PVP", "res://assets/ui/icons/tab_pvp.svg"],
+		["codex", "ÈRES", "res://assets/ui/icons/tab_codex.svg"],
 	]
 	for spec in nav_specs:
 		var tid: String = spec[0]
