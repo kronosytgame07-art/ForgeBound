@@ -1,0 +1,13 @@
+{
+  "name": "forgebound-backend",
+  "version": "1.0.0",
+  "description": "FORGEBOUND Multiplayer & Cloud Backend (Accounts, Cloud Saves, Offline Rewards, Clans, Ranked PvP)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

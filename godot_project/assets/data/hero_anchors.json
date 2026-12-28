@@ -1,0 +1,1262 @@
+{
+  "frame_width": 64,
+  "frame_height": 64,
+  "frames_per_row": 6,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": [
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            38,
+            37
+          ],
+          "r_hand": [
+            26,
+            38
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -26.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            38,
+            37
+          ],
+          "r_hand": [
+            26,
+            38
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -22.1,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            32,
+            21
+          ],
+          "torso": [
+            31,
+            34
+          ],
+          "waist": [
+            31,
+            42
+          ],
+          "l_shoulder": [
+            36,
+            30
+          ],
+          "r_shoulder": [
+            26,
+            30
+          ],
+          "l_hand": [
+            38,
+            39
+          ],
+          "r_hand": [
+            26,
+            40
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -22.1,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            32,
+            21
+          ],
+          "torso": [
+            31,
+            34
+          ],
+          "waist": [
+            31,
+            42
+          ],
+          "l_shoulder": [
+            36,
+            30
+          ],
+          "r_shoulder": [
+            26,
+            30
+          ],
+          "l_hand": [
+            38,
+            39
+          ],
+          "r_hand": [
+            26,
+            40
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -26.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            32,
+            21
+          ],
+          "torso": [
+            31,
+            34
+          ],
+          "waist": [
+            31,
+            42
+          ],
+          "l_shoulder": [
+            36,
+            30
+          ],
+          "r_shoulder": [
+            26,
+            30
+          ],
+          "l_hand": [
+            38,
+            39
+          ],
+          "r_hand": [
+            26,
+            40
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -29.9,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        },
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            38,
+            37
+          ],
+          "r_hand": [
+            26,
+            38
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -29.9,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        }
+      ]
+    },
+    "walk": {
+      "row": 1,
+      "frames": [
+        {
+          "head": [
+            33,
+            20
+          ],
+          "torso": [
+            32,
+            33
+          ],
+          "waist": [
+            32,
+            41
+          ],
+          "l_shoulder": [
+            37,
+            29
+          ],
+          "r_shoulder": [
+            27,
+            29
+          ],
+          "l_hand": [
+            39,
+            37
+          ],
+          "r_hand": [
+            27,
+            37
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -20.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            33,
+            19
+          ],
+          "torso": [
+            32,
+            32
+          ],
+          "waist": [
+            32,
+            40
+          ],
+          "l_shoulder": [
+            37,
+            28
+          ],
+          "r_shoulder": [
+            27,
+            28
+          ],
+          "l_hand": [
+            42,
+            35
+          ],
+          "r_hand": [
+            24,
+            35
+          ],
+          "l_foot": [
+            31,
+            54
+          ],
+          "r_foot": [
+            31,
+            56
+          ],
+          "weapon_angle": -32.12,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            33,
+            20
+          ],
+          "torso": [
+            32,
+            33
+          ],
+          "waist": [
+            32,
+            41
+          ],
+          "l_shoulder": [
+            37,
+            29
+          ],
+          "r_shoulder": [
+            27,
+            29
+          ],
+          "l_hand": [
+            42,
+            37
+          ],
+          "r_hand": [
+            24,
+            37
+          ],
+          "l_foot": [
+            31,
+            54
+          ],
+          "r_foot": [
+            31,
+            56
+          ],
+          "weapon_angle": -32.12,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            33,
+            20
+          ],
+          "torso": [
+            32,
+            33
+          ],
+          "waist": [
+            32,
+            41
+          ],
+          "l_shoulder": [
+            37,
+            29
+          ],
+          "r_shoulder": [
+            27,
+            29
+          ],
+          "l_hand": [
+            39,
+            37
+          ],
+          "r_hand": [
+            27,
+            37
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -20.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            33,
+            19
+          ],
+          "torso": [
+            32,
+            32
+          ],
+          "waist": [
+            32,
+            40
+          ],
+          "l_shoulder": [
+            37,
+            28
+          ],
+          "r_shoulder": [
+            27,
+            28
+          ],
+          "l_hand": [
+            36,
+            35
+          ],
+          "r_hand": [
+            30,
+            35
+          ],
+          "l_foot": [
+            23,
+            56
+          ],
+          "r_foot": [
+            39,
+            54
+          ],
+          "weapon_angle": -7.88,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        },
+        {
+          "head": [
+            33,
+            20
+          ],
+          "torso": [
+            32,
+            33
+          ],
+          "waist": [
+            32,
+            41
+          ],
+          "l_shoulder": [
+            37,
+            29
+          ],
+          "r_shoulder": [
+            27,
+            29
+          ],
+          "l_hand": [
+            36,
+            37
+          ],
+          "r_hand": [
+            30,
+            37
+          ],
+          "l_foot": [
+            23,
+            56
+          ],
+          "r_foot": [
+            39,
+            54
+          ],
+          "weapon_angle": -7.88,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        }
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": [
+        {
+          "head": [
+            31,
+            20
+          ],
+          "torso": [
+            30,
+            33
+          ],
+          "waist": [
+            30,
+            41
+          ],
+          "l_shoulder": [
+            35,
+            29
+          ],
+          "r_shoulder": [
+            25,
+            29
+          ],
+          "l_hand": [
+            36,
+            36
+          ],
+          "r_hand": [
+            21,
+            30
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -105.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            30,
+            19
+          ],
+          "torso": [
+            29,
+            32
+          ],
+          "waist": [
+            29,
+            40
+          ],
+          "l_shoulder": [
+            34,
+            28
+          ],
+          "r_shoulder": [
+            24,
+            28
+          ],
+          "l_hand": [
+            34,
+            34
+          ],
+          "r_hand": [
+            18,
+            25
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -145.0,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            35,
+            21
+          ],
+          "torso": [
+            34,
+            34
+          ],
+          "waist": [
+            34,
+            42
+          ],
+          "l_shoulder": [
+            39,
+            30
+          ],
+          "r_shoulder": [
+            29,
+            30
+          ],
+          "l_hand": [
+            36,
+            40
+          ],
+          "r_hand": [
+            43,
+            33
+          ],
+          "l_foot": [
+            24,
+            56
+          ],
+          "r_foot": [
+            38,
+            56
+          ],
+          "weapon_angle": 28.0,
+          "swing_arc": true,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            36,
+            21
+          ],
+          "torso": [
+            35,
+            34
+          ],
+          "waist": [
+            35,
+            42
+          ],
+          "l_shoulder": [
+            40,
+            30
+          ],
+          "r_shoulder": [
+            30,
+            30
+          ],
+          "l_hand": [
+            36,
+            41
+          ],
+          "r_hand": [
+            46,
+            39
+          ],
+          "l_foot": [
+            24,
+            56
+          ],
+          "r_foot": [
+            38,
+            56
+          ],
+          "weapon_angle": 58.0,
+          "swing_arc": true,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            34,
+            20
+          ],
+          "torso": [
+            33,
+            33
+          ],
+          "waist": [
+            33,
+            41
+          ],
+          "l_shoulder": [
+            38,
+            29
+          ],
+          "r_shoulder": [
+            28,
+            29
+          ],
+          "l_hand": [
+            37,
+            38
+          ],
+          "r_hand": [
+            38,
+            39
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": 25.0,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        },
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            37,
+            37
+          ],
+          "r_hand": [
+            28,
+            38
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -18.0,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        }
+      ]
+    },
+    "forge_strike": {
+      "row": 3,
+      "frames": [
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            35,
+            35
+          ],
+          "r_hand": [
+            25,
+            29
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -110.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            31,
+            19
+          ],
+          "torso": [
+            30,
+            32
+          ],
+          "waist": [
+            30,
+            40
+          ],
+          "l_shoulder": [
+            35,
+            28
+          ],
+          "r_shoulder": [
+            25,
+            28
+          ],
+          "l_hand": [
+            33,
+            33
+          ],
+          "r_hand": [
+            26,
+            22
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -155.0,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            32,
+            19
+          ],
+          "torso": [
+            31,
+            32
+          ],
+          "waist": [
+            31,
+            40
+          ],
+          "l_shoulder": [
+            36,
+            28
+          ],
+          "r_shoulder": [
+            26,
+            28
+          ],
+          "l_hand": [
+            35,
+            33
+          ],
+          "r_hand": [
+            32,
+            21
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -168.0,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            35,
+            22
+          ],
+          "torso": [
+            34,
+            35
+          ],
+          "waist": [
+            34,
+            43
+          ],
+          "l_shoulder": [
+            39,
+            31
+          ],
+          "r_shoulder": [
+            29,
+            31
+          ],
+          "l_hand": [
+            38,
+            40
+          ],
+          "r_hand": [
+            45,
+            39
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": 14.0,
+          "swing_arc": true,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            35,
+            22
+          ],
+          "torso": [
+            34,
+            35
+          ],
+          "waist": [
+            34,
+            43
+          ],
+          "l_shoulder": [
+            39,
+            31
+          ],
+          "r_shoulder": [
+            29,
+            31
+          ],
+          "l_hand": [
+            38,
+            40
+          ],
+          "r_hand": [
+            44,
+            40
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": 18.0,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        },
+        {
+          "head": [
+            33,
+            20
+          ],
+          "torso": [
+            32,
+            33
+          ],
+          "waist": [
+            32,
+            41
+          ],
+          "l_shoulder": [
+            37,
+            29
+          ],
+          "r_shoulder": [
+            27,
+            29
+          ],
+          "l_hand": [
+            37,
+            37
+          ],
+          "r_hand": [
+            30,
+            35
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -48.0,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        }
+      ]
+    },
+    "victory": {
+      "row": 4,
+      "frames": [
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            39,
+            36
+          ],
+          "r_hand": [
+            36,
+            25
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -88.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            32,
+            19
+          ],
+          "torso": [
+            31,
+            32
+          ],
+          "waist": [
+            31,
+            40
+          ],
+          "l_shoulder": [
+            36,
+            28
+          ],
+          "r_shoulder": [
+            26,
+            28
+          ],
+          "l_hand": [
+            39,
+            35
+          ],
+          "r_hand": [
+            36,
+            23
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -83.67,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            32,
+            19
+          ],
+          "torso": [
+            31,
+            32
+          ],
+          "waist": [
+            31,
+            40
+          ],
+          "l_shoulder": [
+            36,
+            28
+          ],
+          "r_shoulder": [
+            26,
+            28
+          ],
+          "l_hand": [
+            39,
+            35
+          ],
+          "r_hand": [
+            36,
+            23
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -83.67,
+          "swing_arc": false,
+          "cloak_phase": 0.866
+        },
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            39,
+            36
+          ],
+          "r_hand": [
+            36,
+            25
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -88.0,
+          "swing_arc": false,
+          "cloak_phase": 0.0
+        },
+        {
+          "head": [
+            32,
+            19
+          ],
+          "torso": [
+            31,
+            32
+          ],
+          "waist": [
+            31,
+            40
+          ],
+          "l_shoulder": [
+            36,
+            28
+          ],
+          "r_shoulder": [
+            26,
+            28
+          ],
+          "l_hand": [
+            39,
+            35
+          ],
+          "r_hand": [
+            36,
+            23
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -92.33,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        },
+        {
+          "head": [
+            32,
+            20
+          ],
+          "torso": [
+            31,
+            33
+          ],
+          "waist": [
+            31,
+            41
+          ],
+          "l_shoulder": [
+            36,
+            29
+          ],
+          "r_shoulder": [
+            26,
+            29
+          ],
+          "l_hand": [
+            39,
+            36
+          ],
+          "r_hand": [
+            36,
+            25
+          ],
+          "l_foot": [
+            27,
+            56
+          ],
+          "r_foot": [
+            35,
+            56
+          ],
+          "weapon_angle": -92.33,
+          "swing_arc": false,
+          "cloak_phase": -0.866
+        }
+      ]
+    }
+  }
+}
