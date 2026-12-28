@@ -176,8 +176,11 @@ func _build_ui() -> void:
 
 	_reveal_slot_bg = TextureRect.new()
 	_reveal_slot_bg.texture = load("res://assets/ui/slot_empty.png")
-	_reveal_slot_bg.custom_minimum_size = Vector2(48, 48)
+	_reveal_slot_bg.custom_minimum_size = Vector2(52, 52)
+	_reveal_slot_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_reveal_slot_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_reveal_slot_bg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_reveal_slot_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rev_h.add_child(_reveal_slot_bg)
 
 	_reveal_icon = TextureRect.new()
@@ -312,6 +315,10 @@ func _trigger_forge() -> void:
 			_forge_in_progress = false
 			_forge_btn.disabled = false
 			_auto_btn.disabled = false
+			if _auto_forge:
+				_auto_forge = false
+				_auto_btn.text = "AUTO: OFF"
+				GameState.toast_message.emit("Auto-forge arrêté : ressources insuffisantes.", GameData.PALETTE["blood"])
 
 func _on_server_forge_completed(success: bool, data: Dictionary) -> void:
 	if not success or not data.has("item"):
@@ -348,6 +355,13 @@ func _item_power(it) -> int:
 	var st: Dictionary = it["stats"]
 	var mult := (1.0 + (maxi(1, int(it.get("level", 1))) - 1) * 0.14) * (1.0 + maxi(0, int(it.get("evolution", 0))) * 0.28)
 	return int(round((float(st.get("atk", 0)) * 4.2 + float(st.get("def", 0)) * 3.1 + float(st.get("hp", 0)) * 0.45) * mult + float(st.get("crit", 0.0)) * 420.0))
+
+func _scaled_stat(it: Variant, stat: String) -> float:
+	if typeof(it) != TYPE_DICTIONARY or not it.has("stats"):
+		return 0.0
+	var st: Dictionary = it["stats"]
+	var mult := (1.0 + (maxi(1, int(it.get("level", 1))) - 1) * 0.14) * (1.0 + maxi(0, int(it.get("evolution", 0))) * 0.28)
+	return float(st.get(stat, 0.0)) * mult
 
 func _on_item_forged(item: Dictionary) -> void:
 	_forge_in_progress = false
@@ -393,10 +407,10 @@ func _on_item_forged(item: Dictionary) -> void:
 	var diff_pwr := new_power - old_power
 	var st: Dictionary = item.get("stats", {})
 	var old_stats: Dictionary = previous.get("stats", {}) if typeof(previous) == TYPE_DICTIONARY else {}
-	var atk_delta := int(st.get("atk", 0)) - int(old_stats.get("atk", 0))
-	var hp_delta := int(st.get("hp", 0)) - int(old_stats.get("hp", 0))
-	var def_delta := int(st.get("def", 0)) - int(old_stats.get("def", 0))
-	var crit_delta := (float(st.get("crit", 0.0)) - float(old_stats.get("crit", 0.0))) * 100.0
+	var atk_delta := int(round(_scaled_stat(item, "atk") - _scaled_stat(previous, "atk")))
+	var hp_delta := int(round(_scaled_stat(item, "hp") - _scaled_stat(previous, "hp")))
+	var def_delta := int(round(_scaled_stat(item, "def") - _scaled_stat(previous, "def")))
+	var crit_delta := (_scaled_stat(item, "crit") - _scaled_stat(previous, "crit")) * 100.0
 
 	_reveal_title.text = "[%s] %s" % [str(r_info["label"]), str(item.get("name", ""))]
 	_reveal_title.add_theme_color_override("font_color", r_info["color"])
