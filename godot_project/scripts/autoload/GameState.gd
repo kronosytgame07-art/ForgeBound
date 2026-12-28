@@ -385,9 +385,9 @@ func item_power_score(item: Variant) -> int:
 	var evo := maxi(0, int(item.get("evolution", 0)))
 	var mult := (1.0 + (ilvl - 1) * 0.14) * (1.0 + evo * 0.28)
 	var st: Dictionary = item["stats"]
-	var atk := round(float(st.get("atk", 0)) * mult)
-	var hp := round(float(st.get("hp", 0)) * mult)
-	var def := round(float(st.get("def", 0)) * mult)
+	var atk: float = round(float(st.get("atk", 0)) * mult)
+	var hp: float = round(float(st.get("hp", 0)) * mult)
+	var def: float = round(float(st.get("def", 0)) * mult)
 	var crit := float(st.get("crit", 0.0))
 	return int(round(atk * 4.2 + def * 3.1 + hp * 0.45 + crit * 420.0))
 
@@ -426,7 +426,7 @@ func forge_local_item(preferred_slot: String = "") -> Dictionary:
 	var hero_lvl := maxi(1, int(state.get("level", 1)))
 	var rates := get_forge_drop_rates(forge_lvl)
 
-	var slot := preferred_slot if GameData.EQUIPMENT_SLOTS.has(preferred_slot) else GameData.EQUIPMENT_SLOTS[randi() % GameData.EQUIPMENT_SLOTS.size()]
+	var slot: String = preferred_slot if GameData.EQUIPMENT_SLOTS.has(preferred_slot) else str(GameData.EQUIPMENT_SLOTS[randi() % GameData.EQUIPMENT_SLOTS.size()])
 	var roll := randf() * 100.0
 	var rarity := "common"
 	var r_idx := 0
@@ -448,8 +448,8 @@ func forge_local_item(preferred_slot: String = "") -> Dictionary:
 	var mult: float = float(GameData.RARITY_INFO[rarity]["mult"])
 	var scale := (1.0 + (hero_lvl - 1) * 0.16 + (forge_lvl - 1) * 0.14) * mult * randf_range(0.92, 1.12)
 
-	var is_off := slot in ["main_weapon", "gloves", "accessory"]
-	var is_def := slot in ["offhand", "chestplate", "helmet", "pauldrons"]
+	var is_off: bool = slot in ["main_weapon", "gloves", "accessory"]
+	var is_def: bool = slot in ["offhand", "chestplate", "helmet", "pauldrons"]
 
 	var item := {
 		"id": "eq_%d_%d" % [Time.get_ticks_msec(), randi() % 9999],
