@@ -35,7 +35,7 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var tree_panel := PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 6)
-	tree_panel.custom_minimum_size = Vector2(352, 196)
+	tree_panel.custom_minimum_size = Vector2(0, 196)
 	root.add_child(tree_panel)
 
 	var tree_layer := Control.new()
@@ -50,7 +50,7 @@ func _build_ui() -> void:
 	tree_layer.add_child(bg)
 
 	_canvas = Control.new()
-	_canvas.custom_minimum_size = Vector2(340, 184)
+	_canvas.custom_minimum_size = Vector2(0, 0)
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_draw_branches)
 	_canvas.resized.connect(_layout_nodes)
