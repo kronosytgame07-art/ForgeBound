@@ -398,6 +398,20 @@ func _combat_vfx_texture(column: int, row: int) -> AtlasTexture:
 	frame.region = Rect2(column * 256.0, row * 160.0, 256.0, 160.0)
 	return frame
 
+func _spawn_attack_arc(at: Vector2, theme: int = 0, facing_left: bool = false) -> void:
+	var arc := Sprite2D.new()
+	arc.texture = _combat_vfx_texture(clampi(theme, 0, 3), 0)
+	arc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	arc.position = at
+	arc.rotation = PI if facing_left else 0.0
+	arc.scale = Vector2(0.30, 0.30)
+	arc.z_index = 17
+	add_child(arc)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(arc, "scale", Vector2(0.50, 0.50), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arc, "modulate:a", 0.0, 0.18)
+	tw.chain().tween_callback(arc.queue_free)
+
 func _spawn_impact_vfx(at: Vector2, theme: int = 0, size: float = 0.42) -> void:
 	var impact := Sprite2D.new()
 	impact.texture = _combat_vfx_texture(clampi(theme, 0, 3), 2)
@@ -469,6 +483,7 @@ func _on_hero_attack_impact() -> void:
 	_slash_vfx.frame = 0
 	_slash_vfx.visible = true
 	_slash_vfx.position = _enemy_sprite.position + Vector2(-18, 0)
+	_spawn_attack_arc(_enemy_sprite.position + Vector2(-10, -34), 0, false)
 	_apply_enemy_damage(dmg_i, is_crit)
 
 func _enemy_attack() -> void:
@@ -489,11 +504,13 @@ func _enemy_attack() -> void:
 		_spawn_ranged_bolt(_enemy_sprite.position + Vector2(-24, -10), _hero.position + Vector2(0, -34), col, func(): _damage_hero(dmg))
 	else:
 		_enemy_lunge = 1.0
+		_spawn_attack_arc(_hero.position + Vector2(12, -38), 1 if str(_enemy_data.get("atk_type", "")) == "blood" else 2, true)
 		_damage_hero(dmg)
 
 func _damage_hero(dmg: int) -> void:
 	_hero_hp = maxf(0.0, _hero_hp - dmg)
 	_hero_hp_bar.value = _hero_hp
+	_spawn_impact_vfx(_hero.position + Vector2(0, -38), 1, 0.36)
 	_spawn_floating_text("-%d" % dmg, _hero.position + Vector2(-8, -68), Color("#D95763"), 10)
 	if _hero_hp <= 0.0:
 		_hero_hp = _hero_max_hp
