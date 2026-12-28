@@ -87,7 +87,7 @@ func _build_articulated_rig() -> void:
 	# Head Anchor — Exact Equipped HD Helmet (+2, -39 relative to waist)
 	_helm_sp = Sprite2D.new()
 	_helm_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_helm_sp.position = Vector2(1, -26)
+	_helm_sp.position = Vector2(2, -39)
 	_helm_sp.centered = true
 	_waist_pivot.add_child(_helm_sp)
 
@@ -123,20 +123,13 @@ func _on_equipment_changed() -> void:
 	refresh_equipment()
 
 func _get_armor_body_tier() -> int:
+	# The body sprite is the chestplate silhouette. Rings, boots and gloves must
+	# never change the torso art tier as a side effect of their own tier.
 	var eq: Dictionary = GameState.state.get("equipped", {})
-	var best := 1
-	var total := 0
-	var cnt := 0
-	for s in ["chestplate", "pauldrons", "greaves", "boots", "belt", "gloves"]:
-		var it = eq.get(s, null)
-		if typeof(it) == TYPE_DICTIONARY:
-			var t := int(it.get("tier", 1))
-			if s == "chestplate":
-				best = maxi(best, t)
-			total += t
-			cnt += 1
-	var avg := int(round(float(total) / maxf(1.0, float(cnt)))) if cnt > 0 else 1
-	return clampi(maxi(best, avg), 1, 5)
+	var chest = eq.get("chestplate", null)
+	if typeof(chest) == TYPE_DICTIONARY:
+		return clampi(int(chest.get("tier", 1)), 1, 5)
+	return 1
 
 func refresh_equipment() -> void:
 	var eq: Dictionary = GameState.state.get("equipped", {})
@@ -158,7 +151,7 @@ func refresh_equipment() -> void:
 	if typeof(helm) == TYPE_DICTIONARY and helm.has("spriteId"):
 		var p := "res://assets/sprites/equipment_hd/%s.png" % str(helm["spriteId"])
 		_helm_sp.texture = load(p) if ResourceLoader.exists(p) else null
-		_helm_sp.scale = Vector2(0.92, 0.92)
+		_helm_sp.scale = Vector2(0.88, 0.88)
 		_helm_sp.visible = _helm_sp.texture != null
 	else:
 		_helm_sp.visible = false
