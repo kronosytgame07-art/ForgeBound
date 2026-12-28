@@ -28,6 +28,7 @@ var _waist_pivot: Node2D
 var _acc_sp: Sprite2D
 var _body_sp: Sprite2D
 var _helm_sp: Sprite2D
+var _gear_layers: Dictionary = {}
 var _offhand_sp: Sprite2D
 var _weapon_pivot: Node2D
 var _weapon_sp: Sprite2D
@@ -93,6 +94,14 @@ func _build_articulated_rig() -> void:
 	_helm_sp.centered = true
 	_waist_pivot.add_child(_helm_sp)
 
+	# Equipment overlays share the animated waist/torso anchor. Their positions
+	# are authored in character space, not screen space, so they follow walk/attack.
+	_create_gear_layer("pauldrons", Vector2(0, -7), Vector2(0.58, 0.58), 2)
+	_create_gear_layer("gloves", Vector2(0, 3), Vector2(0.48, 0.48), 4)
+	_create_gear_layer("belt", Vector2(0, 7), Vector2(0.52, 0.52), 3)
+	_create_gear_layer("greaves", Vector2(0, 18), Vector2(0.50, 0.50), 2)
+	_create_gear_layer("boots", Vector2(0, 29), Vector2(0.48, 0.48), 3)
+
 	# Left Hand Anchor — Exact Equipped HD Offhand Shield / Dagger / Grimoire
 	_offhand_sp = Sprite2D.new()
 	_offhand_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -111,6 +120,30 @@ func _build_articulated_rig() -> void:
 	_weapon_sp.centered = true
 	_weapon_pivot.add_child(_weapon_sp)
 
+func _create_gear_layer(slot: String, anchor: Vector2, layer_scale: Vector2, layer_z: int) -> void:
+	var layer := Sprite2D.new()
+	layer.name = "Gear_" + slot
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.centered = true
+	layer.position = anchor
+	layer.scale = layer_scale
+	layer.z_index = layer_z
+	_waist_pivot.add_child(layer)
+	_gear_layers[slot] = layer
+
+func _refresh_gear_layer(slot: String, equipped: Dictionary) -> void:
+	var layer: Sprite2D = _gear_layers.get(slot) as Sprite2D
+	if layer == null:
+		return
+	var item = equipped.get(slot, null)
+	if typeof(item) != TYPE_DICTIONARY or not item.has("spriteId"):
+		layer.texture = null
+		layer.visible = false
+		return
+	var sprite_path := "res://assets/sprites/equipment_hd/%s.png" % str(item["spriteId"])
+	layer.texture = load(sprite_path) if ResourceLoader.exists(sprite_path) else null
+	layer.visible = layer.texture != null
+
 func set_paperdoll_mode(enabled: bool) -> void:
 	use_full_paperdoll = enabled
 	_apply_equipment_layer_visibility()
@@ -119,6 +152,9 @@ func _apply_equipment_layer_visibility() -> void:
 	# Never hide equipped visual layers when switching preview modes.
 	for layer in [_helm_sp, _offhand_sp, _weapon_sp, _acc_sp]:
 		layer.visible = layer.texture != null
+	for slot in _gear_layers:
+		var gear_layer: Sprite2D = _gear_layers[slot]
+		gear_layer.visible = gear_layer.texture != null
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
@@ -157,6 +193,10 @@ func refresh_equipment() -> void:
 		_helm_sp.visible = _helm_sp.texture != null
 	else:
 		_helm_sp.visible = false
+
+	# Armor pieces rendered as independent animated overlays.
+	for slot in ["pauldrons", "gloves", "belt", "greaves", "boots"]:
+		_refresh_gear_layer(slot, eq)
 
 	# Main Weapon
 	var wpn = eq.get("main_weapon", null)
