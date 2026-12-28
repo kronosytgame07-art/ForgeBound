@@ -73,7 +73,26 @@ try {
   });
   assert.equal(login.status, 200);
 
-  // 3. Cloud save + offline rewards simulation (rewind last_seen_at by 1 hour)
+  // 3. Player profile customization is persisted and sanitized server-side.
+  const profileUpdate = await api('PUT', '/api/profile', {
+    avatarId: 'avatar_spectral_raven',
+    frameId: 'frame_obsidian',
+    bannerId: 'banner_dragon',
+    title: 'Gardien des Braises',
+    bio: 'Maître de la forge <script>alert(1)</script>',
+  }, token);
+  assert.equal(profileUpdate.status, 200);
+  assert.equal(profileUpdate.json.profile.avatarId, 'avatar_spectral_raven');
+  assert.equal(profileUpdate.json.profile.frameId, 'frame_obsidian');
+  assert.equal(profileUpdate.json.profile.title, 'Gardien des Braises');
+  assert.equal(profileUpdate.json.profile.bio.includes('<'), false);
+  const ownProfile = await api('GET', '/api/profile', null, token);
+  assert.equal(ownProfile.json.profile.bannerId, 'banner_dragon');
+  const publicProfile = await api('GET', '/api/profiles/KaelForgeron', null, token);
+  assert.equal(publicProfile.status, 200);
+  assert.equal(publicProfile.json.user.profile.title, 'Gardien des Braises');
+
+  // 4. Cloud save + offline rewards simulation (rewind last_seen_at by 1 hour)
   db.prepare('UPDATE users SET last_seen_at = last_seen_at - 3600 WHERE username = ?').run('KaelForgeron');
   const loaded = await api('GET', '/api/save', null, token);
   assert.equal(loaded.status, 200);
@@ -83,12 +102,12 @@ try {
   assert.equal(claimed.status, 200);
   assert.ok(claimed.json.claimed.gold > 0);
 
-  // 4. Server Forge craft
+  // 5. Server Forge craft
   const forged = await api('POST', '/api/forge/craft', { slot: 'main_weapon' }, token);
   assert.equal(forged.status, 200);
   assert.equal(forged.json.item.slot, 'main_weapon');
 
-  // 5. Clans list, create, chat, raid
+  // 6. Clans list, create, chat, raid
   const clans = await api('GET', '/api/clans', null, token);
   assert.equal(clans.status, 200);
   assert.ok(clans.json.clans.length >= 3);
@@ -108,7 +127,7 @@ try {
   assert.equal(raidRes.status, 200);
   assert.ok(raidRes.json.damage > 0);
 
-  // 6. Ranked PvP matchmaking, fight, leaderboard
+  // 7. Ranked PvP matchmaking, fight, leaderboard
   const mm = await api('GET', '/api/pvp/matchmake', null, token);
   assert.equal(mm.status, 200);
   assert.ok(mm.json.opponents.length >= 3);

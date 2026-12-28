@@ -122,10 +122,26 @@ export function createApp(dbPath = CONFIG.dbPath) {
       const c = db.prepare('SELECT id, name, tag, emblem_id, level FROM clans WHERE id = ?').get(user.clan_id);
       if (c) clan = c;
     }
+    const profile = db.prepare(
+      'SELECT avatar_id, frame_id, banner_id, title, bio FROM profiles WHERE user_id = ?'
+    ).get(user.id) || {
+      avatar_id: 'avatar_ash_knight',
+      frame_id: 'frame_iron',
+      banner_id: 'banner_ashes',
+      title: 'Héritier des Cendres',
+      bio: '',
+    };
     return {
       id: user.id,
       username: user.username,
       isGuest: Boolean(user.is_guest),
+      profile: {
+        avatarId: profile.avatar_id,
+        frameId: profile.frame_id,
+        bannerId: profile.banner_id,
+        title: profile.title,
+        bio: profile.bio,
+      },
       elo: user.elo,
       division: getDivisionFromElo(user.elo),
       pvpWins: user.pvp_wins,
@@ -245,6 +261,55 @@ export function createApp(dbPath = CONFIG.dbPath) {
 
       if (req.method === 'GET' && pathname === '/api/auth/me') {
         return sendJson(res, 200, { user: publicProfile(user) });
+      }
+
+      // Player profile: private edit endpoint, public read endpoint.
+      if (req.method === 'GET' && pathname === '/api/profile') {
+        const profile = publicProfile(user).profile;
+        return sendJson(res, 200, { user: publicProfile(user), profile });
+      }
+
+      if (req.method === 'PUT' && pathname === '/api/profile') {
+        const body = await readBody(req);
+        const current = db.prepare(
+          'SELECT avatar_id, frame_id, banner_id, title, bio FROM profiles WHERE user_id = ?'
+        ).get(user.id) || {
+          avatar_id: 'avatar_ash_knight',
+          frame_id: 'frame_iron',
+          banner_id: 'banner_ashes',
+          title: 'Héritier des Cendres',
+          bio: '',
+        };
+        const safeId = (value, fallback) => {
+          const candidate = String(value ?? fallback).trim();
+          return /^[a-z0-9_]{1,48}$/.test(candidate) ? candidate : fallback;
+        };
+        const title = String(body.title ?? current.title).trim().slice(0, 32);
+        const bio = String(body.bio ?? current.bio).replace(/[<>\\x00-\\x1f]/g, '').trim().slice(0, 160);
+        const avatarId = safeId(body.avatarId, current.avatar_id);
+        const frameId = safeId(body.frameId, current.frame_id);
+        const bannerId = safeId(body.bannerId, current.banner_id);
+        const now = Math.floor(Date.now() / 1000);
+        db.prepare(
+          `INSERT INTO profiles (user_id, avatar_id, frame_id, banner_id, title, bio, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET
+             avatar_id = excluded.avatar_id,
+             frame_id = excluded.frame_id,
+             banner_id = excluded.banner_id,
+             title = excluded.title,
+             bio = excluded.bio,
+             updated_at = excluded.updated_at`
+        ).run(user.id, avatarId, frameId, bannerId, title || 'Héritier des Cendres', bio, now);
+        return sendJson(res, 200, { profile: publicProfile(user).profile });
+      }
+
+      const publicProfileMatch = pathname.match(/^\/api\/profiles\/([^/]+)$/);
+      if (req.method === 'GET' && publicProfileMatch) {
+        const username = decodeURIComponent(publicProfileMatch[1]).slice(0, 24);
+        const target = db.prepare('SELECT * FROM users WHERE lower(username) = lower(?) AND is_bot = 0').get(username);
+        if (!target) return sendJson(res, 404, { error: 'Profil introuvable.' });
+        return sendJson(res, 200, { user: publicProfile(target) });
       }
 
       // Cloud Save: GET (with server-calculated offline rewards)
