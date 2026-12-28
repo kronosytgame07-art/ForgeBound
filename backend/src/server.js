@@ -285,7 +285,7 @@ export function createApp(dbPath = CONFIG.dbPath) {
           return /^[a-z0-9_]{1,48}$/.test(candidate) ? candidate : fallback;
         };
         const title = String(body.title ?? current.title).trim().slice(0, 32);
-        const bio = String(body.bio ?? current.bio).replace(/[<>\\u0000-\\u001f]/g, '').trim().slice(0, 160);
+        const bio = String(body.bio ?? current.bio).replace(/[<>\\x00-\\x1f]/g, '').trim().slice(0, 160);
         const avatarId = safeId(body.avatarId, current.avatar_id);
         const frameId = safeId(body.frameId, current.frame_id);
         const bannerId = safeId(body.bannerId, current.banner_id);
