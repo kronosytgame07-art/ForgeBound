@@ -5,7 +5,7 @@ var _egg_sprites: Array[Sprite2D] = []
 var _ped_active: Array[bool] = [true, false, false]
 var _ped_progress: Array[float] = [1.0, 0.0, 0.0]
 var _selected_species: String = "ember_dragon"
-var _roster_row: HBoxContainer
+var _roster_row: GridContainer
 var _insp_title: Label
 var _preview: TextureRect
 var _insp_desc: Label
@@ -76,8 +76,10 @@ func _build_ui() -> void:
 	act_h.add_child(_hatch_btn)
 
 	# Clean 5-slot familiar selector strip
-	_roster_row = HBoxContainer.new()
-	_roster_row.add_theme_constant_override("separation", 4)
+	_roster_row = GridContainer.new()
+	_roster_row.columns = 3
+	_roster_row.add_theme_constant_override("h_separation", 6)
+	_roster_row.add_theme_constant_override("v_separation", 6)
 	root.add_child(_roster_row)
 
 	# Selected Familiar Inspector
@@ -90,7 +92,7 @@ func _build_ui() -> void:
 	showcase.add_theme_constant_override("separation", 8)
 	iv.add_child(showcase)
 	_preview = TextureRect.new()
-	_preview.custom_minimum_size = Vector2(88, 88)
+	_preview.custom_minimum_size = Vector2(112, 112)
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -157,6 +159,10 @@ func _on_hatch() -> void:
 			_ped_progress[i] = 0.0
 			AudioManager.play_sfx("forge_legendary")
 			var fams: Array = GameState.state.get("familiars", [])
+			if fams.is_empty():
+				GameState.toast_message.emit("Aucun familier disponible.", GameData.PALETTE["blood"])
+				GameState.familiar_changed.emit()
+				return
 			for f in fams:
 				if not bool(f.get("unlocked", false)):
 					f["unlocked"] = true
@@ -177,29 +183,38 @@ func _refresh() -> void:
 		ch.queue_free()
 	var selected_fam: Dictionary = {}
 	for f in GameState.state.get("familiars", []):
-		var sp := str(f["species"])
+		var sp: String = str(f.get("species", ""))
 		if sp == _selected_species:
 			selected_fam = f
-		var btn := Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 48)
-		var fam_tex_path := GameData.get_familiar_sheet_path(sp, int(f.get("evolution", 1)))
+		var card := VBoxContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_constant_override("separation", 2)
+		var portrait := TextureRect.new()
+		portrait.custom_minimum_size = Vector2(0, 58)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var fam_tex_path: String = GameData.get_familiar_sheet_path(sp, int(f.get("evolution", 1)))
 		if ResourceLoader.exists(fam_tex_path):
 			var fam_tex := load(fam_tex_path) as Texture2D
-			var fam_atlas := AtlasTexture.new()
-			fam_atlas.atlas = fam_tex
-			fam_atlas.region = Rect2(0, 0, fam_tex.get_width() / 8.0, fam_tex.get_height() / 2.0)
-			btn.icon = fam_atlas
-			btn.expand_icon = true
-		btn.text = "É%d" % int(f.get("evolution", 1)) if bool(f.get("unlocked", false)) else "???"
-		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if fam_tex != null and fam_tex.get_width() >= 8 and fam_tex.get_height() >= 2:
+				var fam_frame := AtlasTexture.new()
+				fam_frame.atlas = fam_tex
+				fam_frame.region = Rect2(0, 0, float(fam_tex.get_width()) / 8.0, float(fam_tex.get_height()) / 2.0)
+				portrait.texture = fam_frame
+		card.add_child(portrait)
+		var btn := Button.new()
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0, 28)
+		btn.text = str(f.get("name", sp)) if bool(f.get("unlocked", false)) else "Verrouillé"
 		PixelTheme.style_button(btn, "gold" if sp == _selected_species else ("copper" if bool(f.get("equipped", false)) else "dark"))
 		btn.pressed.connect(func():
 			_selected_species = sp
 			AudioManager.play_sfx("ui_click")
 			_refresh()
 		)
-		_roster_row.add_child(btn)
+		card.add_child(btn)
+		_roster_row.add_child(card)
 
 	if not selected_fam.is_empty():
 		var unlocked := bool(selected_fam.get("unlocked", false))
@@ -213,7 +228,7 @@ func _refresh() -> void:
 			var preview_source := load(preview_path) as Texture2D
 			var preview_atlas := AtlasTexture.new()
 			preview_atlas.atlas = preview_source
-			preview_atlas.region = Rect2(0, 0, preview_source.get_width() / 8.0, preview_source.get_height() / 2.0)
+			preview_atlas.region = Rect2(0, 0, float(preview_source.get_width()) / 8.0, float(preview_source.get_height()) / 2.0)
 			_preview.texture = preview_atlas
 		else:
 			_preview.texture = null
