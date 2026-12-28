@@ -38,19 +38,23 @@ func _build_ui() -> void:
 	tree_panel.custom_minimum_size = Vector2(352, 196)
 	root.add_child(tree_panel)
 
+	var tree_layer := Control.new()
+	tree_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tree_panel.add_child(tree_layer)
+
 	var bg := TextureRect.new()
 	bg.texture = load("res://assets/ui/mossy/skill_tree_mossy_bg.png")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tree_panel.add_child(bg)
+	tree_layer.add_child(bg)
 
 	_canvas = Control.new()
 	_canvas.custom_minimum_size = Vector2(340, 184)
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_draw_branches)
 	_canvas.resized.connect(_layout_nodes)
-	tree_panel.add_child(_canvas)
+	tree_layer.add_child(_canvas)
 
 	var skill_atlas := load(SKILL_ATLAS) as Texture2D
 	for index in range(TREE_LAYOUT.size()):
@@ -123,7 +127,7 @@ func _draw_branches() -> void:
 		var p_rank := int(tech.get(req, 0))
 		var c_rank := int(tech.get(s["id"], 0))
 		var col: Color = s["col"] if c_rank > 0 else (GameData.PALETTE["copper"] if p_rank > 0 else GameData.PALETTE["steel"])
-		_canvas.draw_line(pos_map[req], s["pos"], col, 3.0 if c_rank > 0 else 2.0)
+		_canvas.draw_line(pos_map[req], pos_map[s["id"]], col, 3.0 if c_rank > 0 else 2.0)
 
 func _refresh() -> void:
 	var tech: Dictionary = GameState.state.get("tech", {})
