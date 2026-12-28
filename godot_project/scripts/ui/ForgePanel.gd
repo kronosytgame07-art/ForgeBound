@@ -20,6 +20,7 @@ var _reveal_title: Label
 var _reveal_stats: Label
 var _reveal_affix: Label
 var _equip_btn: Button
+var _keep_btn: Button
 var _salvage_btn: Button
 
 var _last_forged_item: Dictionary = {}
@@ -167,7 +168,7 @@ func _build_ui() -> void:
 
 	# Forged Item Reveal / Comparison Strip
 	_reveal_panel = PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 6)
-	_reveal_panel.custom_minimum_size = Vector2(0, 74)
+	_reveal_panel.custom_minimum_size = Vector2(0, 94)
 	root.add_child(_reveal_panel)
 
 	var rev_h := HBoxContainer.new()
@@ -216,8 +217,16 @@ func _build_ui() -> void:
 	_equip_btn.pressed.connect(_on_equip_pressed)
 	act_v.add_child(_equip_btn)
 
+	_keep_btn = Button.new()
+	_keep_btn.text = "Garder"
+	_keep_btn.custom_minimum_size = Vector2(68, 24)
+	PixelTheme.style_button(_keep_btn, "dark")
+	_keep_btn.disabled = true
+	_keep_btn.pressed.connect(_on_keep_pressed)
+	act_v.add_child(_keep_btn)
+
 	_salvage_btn = Button.new()
-	_salvage_btn.text = "Fondre"
+	_salvage_btn.text = "Démonter"
 	_salvage_btn.custom_minimum_size = Vector2(68, 24)
 	PixelTheme.style_button(_salvage_btn, "blood")
 	_salvage_btn.disabled = true
@@ -252,14 +261,14 @@ func _build_ui() -> void:
 	btn_h.add_child(_auto_btn)
 
 	_filter_btn = Button.new()
-	_filter_btn.text = "Min: Rare"
+	_filter_btn.text = "Cible: Rare"
 	_filter_btn.custom_minimum_size = Vector2(82, 38)
 	PixelTheme.style_button(_filter_btn, "dark")
 	_filter_btn.pressed.connect(func():
 		var idx := (RARITY_CYCLE.find(_auto_min_rarity) + 1) % RARITY_CYCLE.size()
 		_auto_min_rarity = RARITY_CYCLE[idx]
 		var lbl := str(GameData.RARITY_INFO.get(_auto_min_rarity, {}).get("label", _auto_min_rarity))
-		_filter_btn.text = "Min: %s" % lbl.substr(0, 4)
+		_filter_btn.text = "Cible: %s" % lbl.substr(0, 4)
 		AudioManager.play_sfx("ui_click")
 	)
 	btn_h.add_child(_filter_btn)
@@ -330,6 +339,7 @@ func _on_server_forge_completed(success: bool, data: Dictionary) -> void:
 			if crafted.is_empty() and _auto_forge:
 				_auto_forge = false
 				_auto_btn.text = "AUTO: OFF"
+				GameState.toast_message.emit("Auto-forge arrêté : ressources insuffisantes.", GameData.PALETTE["blood"])
 		return
 	var item: Dictionary = data["item"]
 	GameState.state["forgeLevel"] = int(data.get("forgeLevel", GameState.state.get("forgeLevel", 1)))
@@ -394,7 +404,7 @@ func _on_item_forged(item: Dictionary) -> void:
 	_last_forged_item = item
 	_reveal_slot_bg.texture = load(str(r_info["slot_tex"]))
 	_reveal_icon.texture = null
-	var ic_path := GameData.get_item_icon_path(str(item.get("spriteId", "")))
+	var ic_path := GameData.get_item_icon_path_for_item(item)
 	if ResourceLoader.exists(ic_path):
 		_reveal_icon.texture = load(ic_path)
 
@@ -414,20 +424,23 @@ func _on_item_forged(item: Dictionary) -> void:
 
 	_reveal_title.text = "[%s] %s" % [str(r_info["label"]), str(item.get("name", ""))]
 	_reveal_title.add_theme_color_override("font_color", r_info["color"])
-	_reveal_stats.text = "%s · ATQ %+d  PV %+d  DEF %+d  CRIT %+.1f%%" % [
+	var verdict := "MEILLEUR" if diff_pwr > 0 else ("ÉQUIVALENT" if diff_pwr == 0 else "MOINS BON")
+	_reveal_stats.text = "%s · ATQ %+d PV %+d DEF %+d CRIT %+.1f%%" % [
 		slot_lbl, atk_delta, hp_delta, def_delta, crit_delta
 	]
 	if typeof(previous) == TYPE_DICTIONARY:
-		_reveal_affix.text = "ACTUEL %s · %d PUISS  →  NOUVEAU %d (%+d)" % [
-			str(previous.get("name", "Équipé")), old_power, new_power, diff_pwr
+		_reveal_affix.text = "%s · ÉQUIPÉ %d → TROUVÉ %d (%+d)" % [
+			verdict, old_power, new_power, diff_pwr
 		]
 	else:
-		_reveal_affix.text = "EMPLACEMENT LIBRE · NOUVEAU %d PUISS" % new_power
+		_reveal_affix.text = "NOUVEL EMPLACEMENT · %d PUISSANCE" % new_power
+	_reveal_affix.add_theme_color_override("font_color", GameData.PALETTE["gold"] if diff_pwr >= 0 else GameData.PALETTE["blood"])
 	var affix := str(item.get("affix", ""))
 	if not affix.is_empty():
 		_reveal_affix.text += " · " + affix
 
 	_equip_btn.disabled = false
+	_keep_btn.disabled = false
 	_salvage_btn.disabled = false
 	if rarity in ["legendary", "mythic"]:
 		_beam_active = true
@@ -442,8 +455,20 @@ func _on_equip_pressed() -> void:
 	GameState.equip_item(str(_last_forged_item["id"]))
 	_last_forged_item = {}
 	_equip_btn.disabled = true
+	_keep_btn.disabled = true
 	_salvage_btn.disabled = true
 	_reveal_title.text = "Équipé sur votre Héritier !"
+
+func _on_keep_pressed() -> void:
+	if _last_forged_item.is_empty():
+		return
+	# The forged item is already in inventory; keeping it simply closes the decision.
+	_last_forged_item = {}
+	_equip_btn.disabled = true
+	_keep_btn.disabled = true
+	_salvage_btn.disabled = true
+	_reveal_title.text = "Conservé dans la réserve."
+	_reveal_affix.text = "Vous pourrez l'équiper depuis l'inventaire."
 
 func _on_salvage_pressed() -> void:
 	if _last_forged_item.is_empty():
@@ -451,8 +476,9 @@ func _on_salvage_pressed() -> void:
 	GameState.salvage_item(str(_last_forged_item["id"]))
 	_last_forged_item = {}
 	_equip_btn.disabled = true
+	_keep_btn.disabled = true
 	_salvage_btn.disabled = true
-	_reveal_title.text = "Fondu en Or et Braises."
+	_reveal_title.text = "Démonté en Or et Braises."
 
 func _refresh_ui() -> void:
 	var flvl := int(GameState.state.get("forgeLevel", 1))
