@@ -153,12 +153,8 @@ func _on_equipment_changed() -> void:
 	refresh_equipment()
 
 func _get_armor_body_tier() -> int:
-	# The body sprite is the chestplate silhouette. Rings, boots and gloves must
-	# never change the torso art tier as a side effect of their own tier.
-	var eq: Dictionary = GameState.state.get("equipped", {})
-	var chest = eq.get("chestplate", null)
-	if typeof(chest) == TYPE_DICTIONARY:
-		return clampi(int(chest.get("tier", 1)), 1, 5)
+	# The base armor silhouette is fixed. Only helmet, cloak and main weapon
+	# are rendered as modular layers; other gear affects stats, not the sprite. 
 	return 1
 
 func refresh_equipment() -> void:
