@@ -34,6 +34,15 @@ try {
   const familiar = (bonusAtkPct, bonusCrit) => ({
     unlocked: true, equipped: true, level: 1, evolution: 1, bonusAtkPct, bonusCrit,
   });
+  const defenseParity = computeDerivedStats({
+    level: 1,
+    equipped: {
+      helmet: { level: 1, evolution: 0, stats: { def: 1.4 } },
+      chestplate: { level: 1, evolution: 0, stats: { def: 1.4 } },
+    },
+  });
+  assert.equal(defenseParity.def, 13, 'Defense should be rounded after summing all equipped items, as in the Godot client');
+
   const twoSlotStats = computeDerivedStats({
     level: 8,
     familiars: [familiar(0.08, 0.02), familiar(0.05, 0.06), familiar(0.12, 0.03)],
