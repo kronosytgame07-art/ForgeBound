@@ -629,7 +629,11 @@ func unlock_or_equip_familiar(species: String) -> void:
 			toast_message.emit("%s retiré de l'équipe." % str(fam.get("name", species)), GameData.PALETTE["ash"])
 		else:
 			if current.size() >= get_max_familiar_slots():
-				toast_message.emit("Équipe complète : débloquez un nouvel emplacement au niveau 8 puis 24.", GameData.PALETTE["copper"])
+				toast_message.emit("Familier débloqué ! Emplacement suivant au niveau 8 puis 24.", GameData.PALETTE["copper"])
+				state["familiars"] = fams
+				AudioManager.play_sfx("ui_click")
+				familiar_changed.emit()
+				mark_dirty()
 				return
 			fam["equipped"] = true
 			toast_message.emit("%s rejoint votre équipe !" % str(fam.get("name", species)), GameData.PALETTE["gold"])
