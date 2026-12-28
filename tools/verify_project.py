@@ -6,7 +6,7 @@ import sys
 import wave
 from PIL import Image
 
-GODOT_ROOT = "/home/antigravity/forgebound/godot_project"
+GODOT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "godot_project"))
 errors = []
 
 # 1. Verify every static res:// path referenced in .gd, .tscn, project.godot
@@ -41,7 +41,7 @@ for tier in range(1, 6):
     if not os.path.isfile(hp):
         errors.append(f"MISSING HERO TIER: {hp}")
 
-for sp in ("ember_dragon", "spectral_raven", "ash_wolf", "obsidian_golem", "ember_spirit"):
+for sp in ("ember_dragon", "spectral_raven", "ash_wolf", "obsidian_golem", "ember_spirit", "basalt_basilisk", "iron_griffin", "cinder_stag", "abyssal_owl"):
     for evo in (1, 2, 3):
         fp_fam = os.path.join(GODOT_ROOT, f"assets/sprites/familiars/fam_{sp}_e{evo}.png")
         if not os.path.isfile(fp_fam):
