@@ -298,8 +298,16 @@ func _refresh() -> void:
 		var max_slots := GameState.get_max_familiar_slots()
 		var equipped_count := GameState.get_equipped_familiars().size()
 		var can_remove := equipped and equipped_count > 1
-		_equip_btn.disabled = (not unlocked and int(GameState.state.get("dragonShards", 0)) < int(meta.get("unlock_shards", 0))) or (equipped and not can_remove)
-		_equip_btn.text = "RETIRER" if can_remove else ("ACTIF" if equipped else ("INVOQUER · %d ÉCLATS" % int(meta.get("unlock_shards", 0)) if not unlocked else ("REMPLACER / ÉQUIPER" if equipped_count >= max_slots else "ÉQUIPER")))
+		var can_equip := equipped or equipped_count < max_slots
+		_equip_btn.disabled = (not unlocked and int(GameState.state.get("dragonShards", 0)) < int(meta.get("unlock_shards", 0))) or (equipped and not can_remove) or (unlocked and not equipped and not can_equip)
+		if not unlocked:
+			_equip_btn.text = "INVOQUER · %d ÉCLATS" % int(meta.get("unlock_shards", 0))
+		elif equipped:
+			_equip_btn.text = "RETIRER" if can_remove else "ACTIF"
+		elif not can_equip:
+			_equip_btn.text = "ÉQUIPE COMPLÈTE · NIV. %d" % (8 if int(GameState.state.get("level", 1)) < 8 else 24)
+		else:
+			_equip_btn.text = "ÉQUIPER"
 		_feed_btn.visible = unlocked
 		_feed_btn.disabled = not unlocked
 		var can_evo := lvl >= evo * 5 and evo < 3
