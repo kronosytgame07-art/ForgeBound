@@ -1,0 +1,25 @@
+# Godot editor/import cache and local exports
+.godot/
+godot_project/.godot/
+build/
+.export/
+
+# Node.js
+node_modules/
+backend/node_modules/
+npm-debug.log*
+
+# Local backend database files (never commit player accounts or saves)
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+
+# Local environment and OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
