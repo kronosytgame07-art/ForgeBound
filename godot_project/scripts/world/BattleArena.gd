@@ -235,6 +235,7 @@ func _spawn_next_enemy() -> void:
 	var rew_mult := pow(1.32, float(g_stage - 1)) * (1.75 if is_elite else 1.0)
 
 	_enemy_data = base
+	_enemy_data["is_boss"] = is_boss
 	_enemy_data["is_elite"] = is_elite
 	_enemy_max_hp = round(float(base["hp"]) * hp_mult)
 	_enemy_hp = _enemy_max_hp
@@ -504,8 +505,15 @@ func _enemy_attack() -> void:
 		_spawn_ranged_bolt(_enemy_sprite.position + Vector2(-24, -10), _hero.position + Vector2(0, -34), col, func(): _damage_hero(dmg))
 	else:
 		_enemy_lunge = 1.0
-		_spawn_attack_arc(_hero.position + Vector2(12, -38), 1 if str(_enemy_data.get("atk_type", "")) == "blood" else 2, true)
-		_damage_hero(dmg)
+		# Delay melee damage until the weapon visually reaches the hero.
+		var hit_theme := 1 if str(_enemy_data.get("atk_type", "")) in ["blood", "blood_orb", "crimson_wave"] else 2
+		var hit_tween := create_tween()
+		hit_tween.tween_interval(0.18)
+		hit_tween.tween_callback(func():
+			if _in_combat and _enemy_hp > 0.0:
+				_spawn_attack_arc(_hero.position + Vector2(12, -38), hit_theme, true)
+				_damage_hero(dmg)
+		)
 
 func _damage_hero(dmg: int) -> void:
 	_hero_hp = maxf(0.0, _hero_hp - dmg)
