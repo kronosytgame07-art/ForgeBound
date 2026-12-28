@@ -360,16 +360,14 @@ func _on_server_forge_completed(success: bool, data: Dictionary) -> void:
 	GameState.state_changed.emit()
 
 func _item_power(it) -> int:
-	if typeof(it) != TYPE_DICTIONARY or not it.has("stats"):
-		return 0
-	var st: Dictionary = it["stats"]
-	var mult := (1.0 + (maxi(1, int(it.get("level", 1))) - 1) * 0.14) * (1.0 + maxi(0, int(it.get("evolution", 0))) * 0.28)
-	return int(round((float(st.get("atk", 0)) * 4.2 + float(st.get("def", 0)) * 3.1 + float(st.get("hp", 0)) * 0.45) * mult + float(st.get("crit", 0.0)) * 420.0))
+	return GameState.item_power_score(it)
 
 func _scaled_stat(it: Variant, stat: String) -> float:
 	if typeof(it) != TYPE_DICTIONARY or not it.has("stats"):
 		return 0.0
 	var st: Dictionary = it["stats"]
+	if stat == "crit":
+		return float(st.get(stat, 0.0))
 	var mult := (1.0 + (maxi(1, int(it.get("level", 1))) - 1) * 0.14) * (1.0 + maxi(0, int(it.get("evolution", 0))) * 0.28)
 	return float(st.get(stat, 0.0)) * mult
 
