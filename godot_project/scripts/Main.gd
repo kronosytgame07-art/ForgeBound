@@ -181,10 +181,12 @@ func _build_game_shell() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		content.add_child(icon)
 		var caption := PixelTheme.make_label(str(spec[1]), 7, GameData.PALETTE["ash"])
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content.add_child(caption)
 		btn.pressed.connect(func(): _switch_tab(tid))
