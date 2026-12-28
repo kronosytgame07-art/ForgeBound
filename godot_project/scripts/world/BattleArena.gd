@@ -6,6 +6,7 @@ signal boss_encountered(boss_name: String)
 const ARENA_W := 360.0
 const ARENA_H := 230.0
 const GROUND_Y := 204.0
+const COMBAT_VFX_ATLAS := "res://assets/sprites/vfx/vfx_combat_atlas.svg"
 
 var _bg_far_1: Sprite2D
 var _bg_far_2: Sprite2D
@@ -390,16 +391,50 @@ func _familiar_attack() -> void:
 		var col := GameData.PALETTE["ember"] if _fam_species == "ember_dragon" else Color("#B98FF0")
 		_spawn_ranged_bolt(_familiar_sprite.position + Vector2(12, 0), _enemy_sprite.position, col, func(): _apply_enemy_damage(dmg_i, false, "★"))
 
+func _combat_vfx_texture(column: int, row: int) -> AtlasTexture:
+	var atlas := load(COMBAT_VFX_ATLAS) as Texture2D
+	var frame := AtlasTexture.new()
+	frame.atlas = atlas
+	frame.region = Rect2(column * 256.0, row * 160.0, 256.0, 160.0)
+	return frame
+
+func _spawn_impact_vfx(at: Vector2, theme: int = 0, size: float = 0.42) -> void:
+	var impact := Sprite2D.new()
+	impact.texture = _combat_vfx_texture(clampi(theme, 0, 3), 2)
+	impact.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	impact.position = at
+	impact.scale = Vector2(size * 0.72, size * 0.72)
+	impact.z_index = 18
+	add_child(impact)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(impact, "scale", Vector2(size, size), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(impact, "modulate:a", 0.0, 0.24)
+	tw.chain().tween_callback(impact.queue_free)
+
 func _spawn_ranged_bolt(from_pos: Vector2, to_pos: Vector2, col: Color, on_hit: Callable) -> void:
-	var bolt := ColorRect.new()
-	bolt.color = col
-	bolt.size = Vector2(8, 8)
+	# Use dedicated pixel-art projectile sprites instead of flat ColorRect blocks.
+	var theme := 0
+	if col.b > 0.62 and col.r < 0.8:
+		theme = 2
+	elif col.r > 0.65 and col.g < 0.42:
+		theme = 1
+	elif col.b > 0.72 and col.g > 0.55:
+		theme = 3
+	var bolt := Sprite2D.new()
+	bolt.texture = _combat_vfx_texture(theme, 1)
+	bolt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bolt.position = from_pos
+	bolt.z_index = 16
+	var travel := to_pos - from_pos
+	bolt.rotation = travel.angle()
+	bolt.scale = Vector2(0.34, 0.34)
 	add_child(bolt)
-	var tw := create_tween()
-	tw.tween_property(bolt, "position", to_pos, 0.34)
-	tw.tween_callback(func():
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(bolt, "position", to_pos, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(bolt, "scale", Vector2(0.27, 0.27), 0.34)
+	tw.chain().tween_callback(func():
 		bolt.queue_free()
+		_spawn_impact_vfx(to_pos, theme, 0.34)
 		if on_hit.is_valid():
 			on_hit.call()
 	)
@@ -409,6 +444,7 @@ func _apply_enemy_damage(dmg_i: int, is_crit: bool, prefix: String = "") -> void
 		return
 	_enemy_hp = maxf(0.0, _enemy_hp - dmg_i)
 	_enemy_hp_bar.value = _enemy_hp
+	_spawn_impact_vfx(_enemy_sprite.position + Vector2(-14, -30), 0 if not is_crit else 2, 0.48 if is_crit else 0.34)
 	_enemy_anim_row = 3
 	_enemy_frame = 0
 	if is_crit:
