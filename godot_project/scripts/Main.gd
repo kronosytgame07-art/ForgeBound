@@ -106,9 +106,9 @@ func _build_game_shell() -> void:
 	var r2 := HBoxContainer.new()
 	r2.add_theme_constant_override("separation", 10)
 	hud_v.add_child(r2)
-	_hud_gold = _make_currency_pill(r2, "res://assets/ui/icons/cur_gold.png", "220", GameData.PALETTE["gold"])
-	_hud_embers = _make_currency_pill(r2, "res://assets/ui/icons/cur_embers.png", "55", GameData.PALETTE["ember"])
-	_hud_shards = _make_currency_pill(r2, "res://assets/ui/icons/cur_shards.png", "14", Color("#A478D4"))
+	_hud_gold = _make_currency_pill(r2, "res://assets/ui/icons/cur_gold.svg", "220", GameData.PALETTE["gold"])
+	_hud_embers = _make_currency_pill(r2, "res://assets/ui/icons/cur_embers.svg", "55", GameData.PALETTE["ember"])
+	_hud_shards = _make_currency_pill(r2, "res://assets/ui/icons/cur_shards.svg", "14", Color("#A478D4"))
 
 	# 2. PERSISTENT LIVE COMBAT ARENA VIEWPORT (224px tall)
 	var arena_clip := Control.new()
@@ -195,24 +195,28 @@ func _build_game_shell() -> void:
 
 func _nav_style(active: bool, hovered: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#302A2A") if active else (Color("#29262D") if hovered else Color("#1A191F"))
-	style.border_color = Color("#C5A35C") if active else Color("#49434A")
+	style.bg_color = Color("#3A2C22") if active else (Color("#302A35") if hovered else Color("#17151C"))
+	style.border_color = Color("#F0C66B") if active else (Color("#8C6D7C") if hovered else Color("#4A414A"))
 	style.set_border_width_all(1)
 	style.border_width_top = 2 if active else 1
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 1
-	style.content_margin_right = 1
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
+	style.border_width_bottom = 2 if active else 1
+	style.set_corner_radius_all(4)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+	style.shadow_size = 2 if active or hovered else 1
+	style.shadow_offset = Vector2(0, 2)
+	style.content_margin_left = 2
+	style.content_margin_right = 2
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
 	return style
 
 func _make_currency_pill(parent: HBoxContainer, icon_path: String, initial: String, col: Color) -> Label:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 3)
+	h.add_theme_constant_override("separation", 4)
 	parent.add_child(h)
 	var ic := TextureRect.new()
 	ic.texture = load(icon_path)
-	ic.custom_minimum_size = Vector2(14, 14)
+	ic.custom_minimum_size = Vector2(18, 18)
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	h.add_child(ic)
