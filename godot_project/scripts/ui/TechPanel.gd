@@ -101,7 +101,10 @@ func _layout_nodes() -> void:
 	_tree_positions.clear()
 	for spec in TREE_LAYOUT:
 		var tid: String = spec["id"]
-		var center: Vector2 = offset + Vector2(spec["pos"]) * scale_factor
+		if not _node_btns.has(tid):
+			continue
+		var base_pos: Vector2 = spec["pos"]
+		var center: Vector2 = offset + base_pos * scale_factor
 		var node_size := clampf(42.0 * scale_factor, 34.0, 42.0)
 		var btn: Button = _node_btns[tid]
 		btn.custom_minimum_size = Vector2(node_size, node_size)
