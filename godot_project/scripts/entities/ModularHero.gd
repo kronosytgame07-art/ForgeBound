@@ -230,7 +230,7 @@ func refresh_equipment() -> void:
 		_acc_sp.texture = load(p) if ResourceLoader.exists(p) else null
 		_acc_sp.scale = Vector2(1.18, 1.12) if sid == "acc_draconic_wings" else Vector2(1.0, 1.0)
 		# Cloak is anchored at the shoulders; jewelry and halo stay centered on the upper body.
-		_acc_sp.position = Vector2(-15, -8) if sid == "acc_ash_cloak" else Vector2(-1, -18)
+		_acc_sp.position = Vector2(-21, -8) if sid == "acc_ash_cloak" else Vector2(-1, -18)
 		_acc_sp.visible = _acc_sp.texture != null
 	else:
 		_acc_sp.visible = false
