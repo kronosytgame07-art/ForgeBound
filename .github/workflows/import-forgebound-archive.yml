@@ -30,7 +30,7 @@ jobs:
           test -f "$SOURCE/README.md"
           test -d "$SOURCE/godot_project"
           test -d "$SOURCE/backend"
-          rsync -a --delete --exclude='.git/' --exclude='.github/' "$SOURCE/" ./
+          rsync -a --exclude='.git/' --exclude='.github/' "$SOURCE/" ./
           rm -f Forgebound-main-v3.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
