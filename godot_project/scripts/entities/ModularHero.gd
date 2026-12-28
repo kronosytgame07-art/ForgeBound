@@ -94,13 +94,6 @@ func _build_articulated_rig() -> void:
 	_helm_sp.centered = true
 	_waist_pivot.add_child(_helm_sp)
 
-	# Equipment overlays share the animated waist/torso anchor. Their positions
-	# are authored in character space, not screen space, so they follow walk/attack.
-	_create_gear_layer("pauldrons", Vector2(0, -7), Vector2(0.58, 0.58), 2)
-	_create_gear_layer("gloves", Vector2(0, 3), Vector2(0.48, 0.48), 4)
-	_create_gear_layer("belt", Vector2(0, 7), Vector2(0.52, 0.52), 3)
-	_create_gear_layer("greaves", Vector2(0, 18), Vector2(0.50, 0.50), 2)
-	_create_gear_layer("boots", Vector2(0, 29), Vector2(0.48, 0.48), 3)
 
 	# Left Hand Anchor — Exact Equipped HD Offhand Shield / Dagger / Grimoire
 	_offhand_sp = Sprite2D.new()
@@ -154,9 +147,6 @@ func _apply_equipment_layer_visibility() -> void:
 	# Never hide equipped visual layers when switching preview modes.
 	for layer in [_helm_sp, _offhand_sp, _weapon_sp, _acc_sp]:
 		layer.visible = layer.texture != null
-	for slot in _gear_layers:
-		var gear_layer: Sprite2D = _gear_layers[slot]
-		gear_layer.visible = gear_layer.texture != null
 
 func _on_equipment_changed() -> void:
 	_equip_flash = 1.0
@@ -185,6 +175,8 @@ func refresh_equipment() -> void:
 			_body_sp.texture = load(body_path)
 			_body_sp.hframes = 1
 			_body_sp.vframes = 1
+	# Warm, desaturated steel tint: harmonizes the base armor with ember-lit weapons.
+	_body_sp.modulate = Color("#D8C8B2")
 
 	# Helmet
 	var helm = eq.get("helmet", null)
@@ -195,10 +187,6 @@ func refresh_equipment() -> void:
 		_helm_sp.visible = _helm_sp.texture != null
 	else:
 		_helm_sp.visible = false
-
-	# Armor pieces rendered as independent animated overlays.
-	for slot in ["pauldrons", "gloves", "belt", "greaves", "boots"]:
-		_refresh_gear_layer(slot, eq)
 
 	# Main Weapon
 	var wpn = eq.get("main_weapon", null)
@@ -222,18 +210,19 @@ func refresh_equipment() -> void:
 	else:
 		_offhand_sp.visible = false
 
-	# Accessory
+	# Cape is the only accessory rendered as a modular wearable layer.
 	var acc = eq.get("accessory", null)
-	if typeof(acc) == TYPE_DICTIONARY and acc.has("spriteId"):
-		var sid := str(acc["spriteId"])
-		var p := "res://assets/sprites/equipment_hd/%s.png" % sid
+	if typeof(acc) == TYPE_DICTIONARY and str(acc.get("spriteId", "")) == "acc_ash_cloak":
+		var p := "res://assets/sprites/equipment_hd/acc_ash_cloak.png"
 		_acc_sp.texture = load(p) if ResourceLoader.exists(p) else null
-		_acc_sp.scale = Vector2(1.18, 1.12) if sid == "acc_draconic_wings" else Vector2(1.0, 1.0)
-		# Cloak is anchored at the shoulders; jewelry and halo stay centered on the upper body.
-		_acc_sp.position = Vector2(-21, -8) if sid == "acc_ash_cloak" else Vector2(-1, -18)
+		_acc_sp.scale = Vector2.ONE
+		_acc_sp.position = Vector2(-21, -8)
 		_acc_sp.visible = _acc_sp.texture != null
 	else:
+		_acc_sp.texture = null
 		_acc_sp.visible = false
+	# All remaining armor pieces and offhand stay integrated into the fixed base silhouette.
+	_offhand_sp.visible = false
 
 	var has_leg := body_tier >= 5
 	for slot in GameData.EQUIPMENT_SLOTS:
