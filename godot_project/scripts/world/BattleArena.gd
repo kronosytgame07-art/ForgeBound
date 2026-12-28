@@ -390,7 +390,7 @@ func _familiar_attack() -> void:
 		tw.tween_property(_familiar_sprite, "position:x", 44.0, 0.24)
 	else:
 		var col := GameData.PALETTE["ember"] if _fam_species == "ember_dragon" else Color("#B98FF0")
-		_spawn_ranged_bolt(_familiar_sprite.position + Vector2(12, 0), _enemy_sprite.position, col, func(): _apply_enemy_damage(dmg_i, false, "★"))
+		_spawn_ranged_bolt(_familiar_sprite.position + Vector2(12, 0), _enemy_sprite.position, col, func(): _apply_enemy_damage(dmg_i, false))
 
 func _combat_vfx_texture(column: int, row: int) -> AtlasTexture:
 	var atlas := load(COMBAT_VFX_ATLAS) as Texture2D
