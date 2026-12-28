@@ -218,6 +218,17 @@ export function initDatabase(dbPath = CONFIG.dbPath) {
       last_seen_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS profiles (
+      user_id INTEGER PRIMARY KEY,
+      avatar_id TEXT NOT NULL DEFAULT 'avatar_ash_knight',
+      frame_id TEXT NOT NULL DEFAULT 'frame_iron',
+      banner_id TEXT NOT NULL DEFAULT 'banner_ashes',
+      title TEXT NOT NULL DEFAULT 'Héritier des Cendres',
+      bio TEXT NOT NULL DEFAULT '',
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS saves (
       user_id INTEGER PRIMARY KEY,
       revision INTEGER NOT NULL DEFAULT 1,
