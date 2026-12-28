@@ -279,9 +279,9 @@ func _switch_tab(tid: String) -> void:
 	if tid == "forge":
 		AudioManager.play_bgm("forge")
 	elif tid == "clans":
-		_tabs["clans"].get_child(0).refresh_clans()
+		_tabs["clans"].get_child(0).call("refresh_clans")
 	elif tid == "pvp":
-		_tabs["pvp"].get_child(0).refresh_pvp()
+		_tabs["pvp"].get_child(0).call("refresh_pvp")
 	else:
 		AudioManager.play_bgm("era1")
 
