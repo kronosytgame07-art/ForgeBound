@@ -57,12 +57,12 @@ func _build_ui() -> void:
 	# Monumental Animated Forge Stage
 	var stage_holder := PanelContainer.new()
 	stage_holder.add_theme_stylebox_override("panel", PixelTheme.panel_style("res://assets/ui/panel_copper_frame.png", 6))
-	stage_holder.custom_minimum_size = Vector2(352, 168)
+	stage_holder.custom_minimum_size = Vector2(0, 168)
 	root.add_child(stage_holder)
 
 	var clip := Control.new()
 	clip.clip_contents = true
-	clip.custom_minimum_size = Vector2(340, 156)
+	clip.custom_minimum_size = Vector2(0, 156)
 	stage_holder.add_child(clip)
 
 	var bg := TextureRect.new()
@@ -167,7 +167,7 @@ func _build_ui() -> void:
 
 	# Forged Item Reveal / Comparison Strip
 	_reveal_panel = PixelTheme.make_panel("res://assets/ui/panel_dark_steel.png", 6)
-	_reveal_panel.custom_minimum_size = Vector2(352, 74)
+	_reveal_panel.custom_minimum_size = Vector2(0, 74)
 	root.add_child(_reveal_panel)
 
 	var rev_h := HBoxContainer.new()
