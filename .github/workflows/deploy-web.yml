@@ -24,6 +24,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Godot 4.3 Web export templates
         run: |
+          apt-get update
+          apt-get install -y curl unzip
           mkdir -p "$HOME/.local/share/godot/export_templates"
           curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
           unzip -q /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates"
