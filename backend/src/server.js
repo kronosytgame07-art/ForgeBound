@@ -304,7 +304,7 @@ export function createApp(dbPath = CONFIG.dbPath) {
         return sendJson(res, 200, { profile: publicProfile(user).profile });
       }
 
-      const publicProfileMatch = pathname.match(/^\\/api\\/profiles\\/([^/]+)$/);
+      const publicProfileMatch = pathname.match(/^\/api\/profiles\/([^/]+)$/);
       if (req.method === 'GET' && publicProfileMatch) {
         const username = decodeURIComponent(publicProfileMatch[1]).slice(0, 24);
         const target = db.prepare('SELECT * FROM users WHERE lower(username) = lower(?) AND is_bot = 0').get(username);
