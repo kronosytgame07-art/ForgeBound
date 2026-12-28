@@ -677,8 +677,26 @@ func feed_or_evolve_familiar(species: String) -> void:
 			return
 
 func upgrade_tech(tech_id: String) -> bool:
+	var requirements := {
+		"ash_harvest": "furnace_heat",
+		"offline_echo": "ash_harvest",
+		"obsidian_edge": "furnace_heat",
+		"blood_precision": "obsidian_edge",
+		"draconic_temper": "obsidian_edge",
+		"familiar_bond": "furnace_heat",
+		"ancient_runes": "familiar_bond",
+	}
 	for node in GameData.TECH_TREE:
 		if node["id"] == tech_id:
+			var required_id := str(requirements.get(tech_id, ""))
+			if required_id != "" and int(state.get("tech", {}).get(required_id, 0)) <= 0:
+				var required_name := ""
+				for required_node in GameData.TECH_TREE:
+					if str(required_node["id"]) == required_id:
+						required_name = str(required_node["name"])
+						break
+				toast_message.emit("Débloque d'abord : %s." % required_name, GameData.PALETTE["blood"])
+				return false
 			var cur := int(state.get("tech", {}).get(tech_id, 0))
 			if cur >= int(node["max_level"]):
 				toast_message.emit("Technologie au niveau maximal.", GameData.PALETTE["gold"])
