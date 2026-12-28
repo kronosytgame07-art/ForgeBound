@@ -169,13 +169,15 @@ func mark_dirty() -> void:
 func _compute_local_offline(elapsed_sec: int) -> Dictionary:
 	var capped := mini(12 * 3600, elapsed_sec)
 	var mins := float(capped) / 60.0
-	var stage_m := 1.0 + (int(state.get("maxStage", 1)) - 1) * 0.24
-	var tech_m := 1.0 + int(state.get("tech", {}).get("offline_echo", 0)) * 0.15
+	var era := maxi(1, int(state.get("era", 1)))
+	var stage := maxi(1, int(state.get("maxStage", state.get("stage", 1))))
+	var echo_level := int(state.get("tech", {}).get("offline_echo", 0))
+	var reward_mult := (1.0 + (era - 1) * 1.4 + (stage - 1) * 0.24) * (1.0 + echo_level * 0.15)
 	return {
 		"elapsedSeconds": capped,
-		"gold": maxi(5, int(round(mins * 14.0 * stage_m * tech_m))),
-		"embers": maxi(1, int(round(mins * 2.2 * stage_m * tech_m))),
-		"dragonShards": int(floor(mins / 20.0)),
+		"gold": maxi(5, int(round(mins * 14.0 * reward_mult))),
+		"embers": maxi(1, int(round(mins * 2.2 * reward_mult))),
+		"dragonShards": int(floor((mins / 20.0) * (1.0 + era * 0.5))),
 		"anvilCharges": mini(25, int(floor(mins / 6.0))),
 	}
 
