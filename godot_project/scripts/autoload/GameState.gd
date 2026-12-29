@@ -276,19 +276,13 @@ func get_max_familiar_slots(lvl_override: int = -1) -> int:
 
 func normalize_familiar_state() -> void:
 	var fams: Array = state.get("familiars", [])
-	var equipped_count := 0
 	for fam in fams:
 		if typeof(fam) != TYPE_DICTIONARY:
 			continue
 		fam["unlocked"] = bool(fam.get("unlocked", false))
 		fam["equipped"] = bool(fam.get("equipped", false)) and bool(fam.get("unlocked", false))
-		if fam["equipped"]:
-			equipped_count += 1
-	if equipped_count == 0:
-		for fam in fams:
-			if typeof(fam) == TYPE_DICTIONARY and bool(fam.get("unlocked", false)):
-				fam["equipped"] = true
-				break
+	# An empty team is valid: players may freely unequip every familiar
+	# before choosing a replacement. Combat code already handles an empty list.
 	var max_slots := get_max_familiar_slots()
 	var kept := 0
 	for fam in fams:
@@ -624,9 +618,6 @@ func unlock_or_equip_familiar(species: String) -> void:
 			if typeof(other) == TYPE_DICTIONARY and bool(other.get("unlocked", false)) and bool(other.get("equipped", false)):
 				current.append(other)
 		if bool(fam.get("equipped", false)):
-			if current.size() <= 1:
-				toast_message.emit("Vous devez garder au moins un familier actif.", GameData.PALETTE["copper"])
-				return
 			fam["equipped"] = false
 			toast_message.emit("%s retiré de l'équipe." % str(fam.get("name", species)), GameData.PALETTE["ash"])
 		else:

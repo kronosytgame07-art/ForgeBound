@@ -132,6 +132,7 @@ func _build_game_shell() -> void:
 	_tab_container = Control.new()
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tab_container.clip_contents = true
 	mid_margin.add_child(_tab_container)
 
 	_register_tab("forge", ForgePanel.new())
@@ -159,6 +160,7 @@ func _build_game_shell() -> void:
 		["clans", "CLANS", "res://assets/ui/icons/tab_clans.svg"],
 		["pvp", "PVP", "res://assets/ui/icons/tab_pvp.svg"],
 		["codex", "ÈRES", "res://assets/ui/icons/tab_codex.svg"],
+		["tcg", "TCG 🔒", "res://assets/ui/icons/tab_codex.svg"],
 	]
 	for spec in nav_specs:
 		var tid: String = spec[0]
@@ -190,7 +192,11 @@ func _build_game_shell() -> void:
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content.add_child(caption)
-		btn.pressed.connect(func(): _switch_tab(tid))
+		if tid == "tcg":
+			caption.add_theme_color_override("font_color", GameData.PALETTE["steel"])
+			btn.pressed.connect(_show_tcg_locked)
+		else:
+			btn.pressed.connect(func(): _switch_tab(tid))
 		nav_h.add_child(btn)
 		_nav_buttons[tid] = btn
 
@@ -226,10 +232,40 @@ func _make_currency_pill(parent: HBoxContainer, icon_path: String, initial: Stri
 	return lbl
 
 func _register_tab(tid: String, node: Control) -> void:
-	node.set_anchors_preset(Control.PRESET_FULL_RECT)
-	node.visible = false
-	_tab_container.add_child(node)
-	_tabs[tid] = node
+	# Every section lives in its own vertical viewport: long panels remain usable
+	# on short phones instead of placing buttons below the visible screen.
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.clip_contents = true
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_theme_constant_override("scroll_deadzone", 8)
+	node.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(node)
+	scroll.visible = false
+	_tab_container.add_child(scroll)
+	_tabs[tid] = scroll
+	call_deferred("_fit_tab_content", scroll, node)
+
+func _fit_tab_content(scroll: ScrollContainer, panel: Control) -> void:
+	if not is_instance_valid(scroll) or not is_instance_valid(panel) or panel.get_child_count() == 0:
+		return
+	var content_root := panel.get_child(0) as Control
+	if content_root == null:
+		return
+	# The panel's own minimum is the sum of its internal VBox sections. Passing
+	# it to ScrollContainer makes the lower controls reachable without guessing
+	# a fixed height for every screen or every tab.
+	var content_min := content_root.get_combined_minimum_size()
+	panel.custom_minimum_size = Vector2(0.0, maxf(content_min.y, scroll.size.y))
+
+func _show_tcg_locked() -> void:
+	AudioManager.play_sfx("ui_click")
+	_show_toast("MODE TCG · DÉBLOCAGE PERMANENT : 3,99 €", GameData.PALETTE["gold"])
 
 func _switch_tab(tid: String) -> void:
 	_current_tab = tid
@@ -243,9 +279,9 @@ func _switch_tab(tid: String) -> void:
 	if tid == "forge":
 		AudioManager.play_bgm("forge")
 	elif tid == "clans":
-		_tabs["clans"].refresh_clans()
+		_tabs["clans"].get_child(0).call("refresh_clans")
 	elif tid == "pvp":
-		_tabs["pvp"].refresh_pvp()
+		_tabs["pvp"].get_child(0).call("refresh_pvp")
 	else:
 		AudioManager.play_bgm("era1")
 

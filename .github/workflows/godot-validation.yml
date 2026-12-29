@@ -1,0 +1,37 @@
+name: Validate FORGEBOUND Godot project
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [fix/mobile-ui-familiars-tcg]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-validation:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3 Web export templates
+        run: |
+          apt-get update
+          apt-get install -y curl unzip python3 python3-pil
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          unzip -q /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates"
+          mv "$HOME/.local/share/godot/export_templates/templates" "$HOME/.local/share/godot/export_templates/4.3.stable"
+      - name: Import Godot project
+        run: godot --headless --editor --path godot_project --import
+      - name: Verify project assets and resource references
+        run: python3 tools/verify_project.py
+      - name: Export Web build
+        run: |
+          mkdir -p /tmp/forgebound-build
+          godot --headless --path godot_project --export-release "Web" /tmp/forgebound-build/index.html
+          test -s /tmp/forgebound-build/index.html

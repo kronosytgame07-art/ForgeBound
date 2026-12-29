@@ -297,7 +297,7 @@ func _refresh() -> void:
 		_preview.texture = _familiar_frame(_selected_species, evo)
 		var max_slots := GameState.get_max_familiar_slots()
 		var equipped_count := GameState.get_equipped_familiars().size()
-		var can_remove := equipped and equipped_count > 1
+		var can_remove := equipped
 		var can_equip := equipped or equipped_count < max_slots
 		_equip_btn.disabled = (not unlocked and int(GameState.state.get("dragonShards", 0)) < int(meta.get("unlock_shards", 0))) or (equipped and not can_remove) or (unlocked and not equipped and not can_equip)
 		if not unlocked:
